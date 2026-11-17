@@ -21,9 +21,9 @@
     ]
   },
   "enabledPlugins": {
-    "understand-anything@understand-anything": true,
     "mattpocock-skills@claude-plugins-official": true,
-    "t-bendet-skills@t-bendet": true
+    "t-bendet-skills@t-bendet": true,
+    "cloudflare@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "t-bendet": {
