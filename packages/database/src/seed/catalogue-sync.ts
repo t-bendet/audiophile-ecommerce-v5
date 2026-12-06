@@ -1,11 +1,7 @@
 import { prisma } from "../client.js";
 import { categoryData, type CategoryName } from "./categories.seed.js";
-import {
-  earphonesProductData,
-  headphonesProductData,
-  speakersProductData,
-  type ProductCreateWithoutCategoryInput,
-} from "./products.seed.js";
+import { CATALOGUE_CONFIG_NAME, resolveConfigSlots } from "./config.seed.js";
+import { CATALOGUE } from "./products.seed.js";
 
 /**
  * The catalogue the repo owns - categories, products, config - written onto
@@ -25,24 +21,6 @@ export type SyncOptions = {
   /** Rewrite every field of an existing document from the repo's copy. */
   overwrite?: boolean;
 };
-
-const CATALOGUE: readonly (readonly [
-  CategoryName,
-  readonly ProductCreateWithoutCategoryInput[],
-])[] = [
-  ["Headphones", headphonesProductData],
-  ["Earphones", earphonesProductData],
-  ["Speakers", speakersProductData],
-];
-
-// The config names the products it points at; slugs are stable, names are the
-// column the seed literals key on.
-const CONFIG_SLOTS = {
-  featuredProductId: "xx99-mark-two-headphones",
-  showCaseCoverId: "zx9-speaker",
-  showCaseWideId: "zx7-speaker",
-  showCaseGridId: "yx1-wireless-earphones",
-} as const;
 
 type Tally = { created: number; kept: number; overwritten: number };
 
@@ -134,15 +112,9 @@ const syncConfig = async (
   overwrite: boolean,
 ) => {
   const tally: Tally = { created: 0, kept: 0, overwritten: 0 };
-  const slots = Object.fromEntries(
-    Object.entries(CONFIG_SLOTS).map(([slot, slug]) => {
-      const id = productIds.get(slug);
-      if (!id) throw new Error(`Config slot ${slot} wants a missing ${slug}`);
-      return [slot, id];
-    }),
-  ) as Record<keyof typeof CONFIG_SLOTS, string>;
+  const slots = resolveConfigSlots(productIds);
 
-  const name = "productsConfig";
+  const name = CATALOGUE_CONFIG_NAME;
   await writeByKey(
     tally,
     overwrite,

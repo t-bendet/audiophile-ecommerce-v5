@@ -34,8 +34,6 @@ import {
 } from "@tanstack/react-query";
 import cartKeys from "./cart-keys";
 
-// ===== GetCart =====
-
 type TGetCart = TBaseHandler<GetCartResponse>;
 
 const toGuestCartResponse = (
@@ -63,12 +61,7 @@ const getGuestCartFn = (): GetCartResponse =>
 const getServerCart: TGetCart = async ({ signal }) => {
   const api = getApi();
   const response = await api.get("/cart", { signal });
-  const result = GetCartResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return GetCartResponseSchema.parse(response.data);
 };
 
 export const getCartQueryOptions = (isAuthenticated: boolean) =>
@@ -83,8 +76,6 @@ export const useCart = () => {
 
   return useQuery(getCartQueryOptions(isAuthenticated));
 };
-
-// ===== AddToCart =====
 
 type TAddToCartInput = AddToCartInput & {
   cartLabel: string;
@@ -103,12 +94,7 @@ const addToServerCart = async ({
 }: AddToCartInput): Promise<AddToCartResponse> => {
   const api = getApi();
   const response = await api.post("/cart", { productId, quantity });
-  const result = AddToCartResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return AddToCartResponseSchema.parse(response.data);
 };
 
 export const useAddToCart = () => {
@@ -124,7 +110,6 @@ export const useAddToCart = () => {
   });
 };
 
-// ===== UpdateCartItem =====
 // For guest cart: uses productId
 // For server cart: uses cartItemId (the id field in CartItemDTO)
 
@@ -148,12 +133,7 @@ const updateServerCartItem = async ({
 }): Promise<UpdateCartItemResponse> => {
   const api = getApi();
   const response = await api.patch(`/cart/items/${cartItemId}`, { quantity });
-  const result = UpdateCartItemResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return UpdateCartItemResponseSchema.parse(response.data);
 };
 
 export const useUpdateCartItem = () => {
@@ -179,7 +159,6 @@ export const useUpdateCartItem = () => {
   });
 };
 
-// ===== RemoveFromCart =====
 // For guest cart: uses productId
 // For server cart: uses cartItemId
 
@@ -200,12 +179,7 @@ const removeFromServerCart = async ({
 }): Promise<RemoveFromCartResponse> => {
   const api = getApi();
   const response = await api.delete(`/cart/items/${cartItemId}`);
-  const result = RemoveFromCartResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return RemoveFromCartResponseSchema.parse(response.data);
 };
 
 export const useRemoveFromCart = () => {
@@ -228,8 +202,6 @@ export const useRemoveFromCart = () => {
   });
 };
 
-// ===== ClearCart =====
-
 const clearGuestCartFn = async (): Promise<ClearCartResponse> => {
   clearGuestCart();
   return {
@@ -242,12 +214,7 @@ const clearGuestCartFn = async (): Promise<ClearCartResponse> => {
 const clearServerCart = async (): Promise<ClearCartResponse> => {
   const api = getApi();
   const response = await api.delete("/cart");
-  const result = ClearCartResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ClearCartResponseSchema.parse(response.data);
 };
 
 export const useClearCart = () => {

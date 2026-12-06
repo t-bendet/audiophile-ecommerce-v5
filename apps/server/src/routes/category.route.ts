@@ -14,8 +14,6 @@ categoryRouter.get(
 
 categoryRouter.get("/:id", ...categoryController.getCategoryById);
 
-// * ADMIN ROUTES (restricted to admin roles)
-
 categoryRouter.use(authenticate, authorize("ADMIN"));
 
 categoryRouter.post("/", ...categoryController.createCategory);

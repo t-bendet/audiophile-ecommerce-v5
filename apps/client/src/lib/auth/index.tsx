@@ -41,19 +41,13 @@ export const AUTH_RESET_PASSWORD_MUTATION_KEY = "auth-reset-password";
 
 // api call definitions for auth (types, schemas, requests):
 // these are not part of features as this is a module shared across features
-// ** Get Auth Status
 
 type TGetAuthStatus = TBaseHandler<AuthCheckStatusResponse>;
 
 const getAuthStatus: TGetAuthStatus = async ({ signal }) => {
   const api = getApi();
   const response = await api.get("/auth/status", { signal });
-  const result = AuthCheckStatusResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return AuthCheckStatusResponseSchema.parse(response.data);
 };
 
 export const getAuthStatusQueryOptions = () =>
@@ -81,8 +75,6 @@ export const markSignedOut = (queryClient: QueryClient) =>
     (previous) => previous && { ...previous, data: { isAuthenticated: false } },
   );
 
-// ** Get User (Me)
-
 type TGetUser = TBaseHandler<
   ReturnType<typeof UserSelfDTOResponseSchema.parse>
 >;
@@ -90,12 +82,7 @@ type TGetUser = TBaseHandler<
 const getUser: TGetUser = async ({ signal }) => {
   const api = getApi();
   const response = await api.get("/users/me", { signal });
-  const result = UserSelfDTOResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return UserSelfDTOResponseSchema.parse(response.data);
 };
 
 export const getUserQueryOptions = () =>
@@ -109,8 +96,6 @@ export const getUserQueryOptions = () =>
     },
   });
 
-// ** Logout User
-
 type TPostLogoutUser = TMutationHandler<
   AuthLogoutResponse,
   Record<string, never>
@@ -119,12 +104,7 @@ type TPostLogoutUser = TMutationHandler<
 const logoutUser: TPostLogoutUser = async () => {
   const api = getApi();
   const response = await api.post("/auth/logout");
-  const result = AuthLogoutResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return AuthLogoutResponseSchema.parse(response.data);
 };
 
 export const useLogoutUser = (queryClient: QueryClient) => {
@@ -146,8 +126,6 @@ export const useLogoutUser = (queryClient: QueryClient) => {
   });
 };
 
-// ** Login User
-
 type TPostLoginUser = TMutationHandler<UserDTOResponse, AuthLoginRequest>;
 
 const postLoginUser: TPostLoginUser = async ({ email, password }) => {
@@ -156,12 +134,7 @@ const postLoginUser: TPostLoginUser = async ({ email, password }) => {
     email,
     password,
   });
-  const result = UserDTOResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return UserDTOResponseSchema.parse(response.data);
 };
 
 export const useLogin = (queryClient: QueryClient) => {
@@ -170,15 +143,12 @@ export const useLogin = (queryClient: QueryClient) => {
     mutationKey: [AUTH_LOGIN_MUTATION_KEY],
     onSuccess: async () => {
       await syncGuestCartToServer(queryClient);
-      // Invalidate auth status
       await queryClient.invalidateQueries({
         queryKey: [AUTH_STATUS_QUERY_KEY],
       });
     },
   });
 };
-
-// ** Signup User
 
 type TPostSignupUser = TMutationHandler<UserDTOResponse, AuthSignUpRequest>;
 
@@ -196,12 +166,7 @@ const postSignupUser: TPostSignupUser = async ({
     passwordConfirm,
   });
 
-  const result = UserDTOResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return UserDTOResponseSchema.parse(response.data);
 };
 
 export const useSignup = (queryClient: QueryClient) => {
@@ -209,15 +174,12 @@ export const useSignup = (queryClient: QueryClient) => {
     mutationFn: postSignupUser,
     mutationKey: [AUTH_SIGNUP_MUTATION_KEY],
     onSuccess: () => {
-      // Manually set the user data in the cache after a successful login
       return queryClient.invalidateQueries({
         queryKey: [AUTH_STATUS_QUERY_KEY],
       });
     },
   });
 };
-
-// ** Forgot Password
 
 type TPostForgotPassword = TMutationHandler<
   AuthForgotPasswordResponse,
@@ -227,12 +189,7 @@ type TPostForgotPassword = TMutationHandler<
 const postForgotPassword: TPostForgotPassword = async ({ email }) => {
   const api = getApi();
   const response = await api.post("/auth/forgot-password", { email });
-  const result = AuthForgotPasswordResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return AuthForgotPasswordResponseSchema.parse(response.data);
 };
 
 /** The answer is the same whether or not the email has an account, so there is no cache to touch. */
@@ -241,8 +198,6 @@ export const useForgotPassword = () =>
     mutationFn: postForgotPassword,
     mutationKey: [AUTH_FORGOT_PASSWORD_MUTATION_KEY],
   });
-
-// ** Reset Password
 
 type TPostResetPassword = TMutationHandler<
   AuthResetPasswordResponse,
@@ -260,12 +215,7 @@ const postResetPassword: TPostResetPassword = async ({
     password,
     passwordConfirm,
   });
-  const result = AuthResetPasswordResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return AuthResetPasswordResponseSchema.parse(response.data);
 };
 
 /** A successful reset signs the shopper in, so it settles the cache the way login does. */

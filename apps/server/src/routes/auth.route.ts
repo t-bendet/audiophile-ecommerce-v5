@@ -9,8 +9,6 @@ import {
 
 const authRouter: express.Router = express.Router();
 
-// * AUTH ROUTES (open for all)
-
 authRouter.post("/signup", signupLimiter, ...authController.signup);
 
 authRouter.post("/login", loginLimiter, ...authController.login);
@@ -27,8 +25,6 @@ authRouter.post(
 authRouter.post("/reset-password", ...authController.resetPassword);
 
 authRouter.get("/status", authController.getUserAuthStatus);
-
-// * USER ROUTES (protected)
 
 authRouter.use(authenticate);
 

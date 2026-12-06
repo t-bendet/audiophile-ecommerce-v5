@@ -8,8 +8,8 @@ tests booted their own in-memory server; the compose service was a standalone `m
 Prisma could not use, since nested writes run in transactions and MongoDB only allows those on a
 replica set.
 
-The version is pinned once in two places, the compose image tag and `MONGODB_VERSION` in
-`apps/server/test/helpers/global-setup.ts`, and #163 asked for that number to match Atlas so a local
+The Compose image tag pins the version used by both the container and the in-memory binary.
+Issue #163 asked for that number to match Atlas so a local
 pass never depends on a newer engine than production. It does not: Atlas ran 8.0.30 on
 4 September 2026 and the pin is 8.2.12.
 
@@ -38,10 +38,8 @@ the default and CI never sets `TEST_DATABASE_URL`. `pnpm db:seed` is load-bearin
 no longer resembles production.
 
 The pin is newer than production by one minor. When a `mongo:8.0.x` image that starts on this
-kernel is published, or Atlas moves to 8.2, re-pin both files to match Atlas. Whatever the version,
-check `fastdl.mongodb.org` has the darwin/arm64 binary and Docker Hub has the tag before bumping;
-`ci.yml` reads the `const MONGODB_VERSION = "..."` line for its cache key, so that line keeps its
-shape.
+kernel is published, or Atlas moves to 8.2, update the Compose image tag to match Atlas. Whatever the version,
+check `fastdl.mongodb.org` has the darwin/arm64 binary and Docker Hub has the tag before bumping. CI reads the Compose MongoDB image tag for its binary cache key.
 
 Port 27017 must be free. On this machine a Homebrew `mongodb-community` service held it and was
 stopped; the container cannot bind while it runs.

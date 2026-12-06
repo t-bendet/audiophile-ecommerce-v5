@@ -22,11 +22,6 @@ export const categoryData: CategoryCreateInput[] = [
         height: 422,
       },
     },
-    // products: {
-    //   createMany: {
-    //     data: headphonesProductData,
-    //   },
-    // },
   },
   {
     name: "Earphones",
@@ -38,11 +33,6 @@ export const categoryData: CategoryCreateInput[] = [
         height: 380,
       },
     },
-    // products: {
-    //   createMany: {
-    //     data: earphonesProductData,
-    //   },
-    // },
   },
   {
     name: "Speakers",
@@ -54,11 +44,6 @@ export const categoryData: CategoryCreateInput[] = [
         height: 408,
       },
     },
-    // products: {
-    //   createMany: {
-    //     data: speakersProductData,
-    //   },
-    // },
   },
 ];
 

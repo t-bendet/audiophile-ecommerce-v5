@@ -3,7 +3,6 @@ import { AxiosError, isAxiosError } from "axios";
 import { isRouteErrorResponse } from "react-router";
 import { ZodError } from "zod";
 
-// Type guards
 export const isClientZodError = (err: unknown): err is ZodError => {
   return err instanceof ZodError;
 };
@@ -25,10 +24,8 @@ const isAppError = (err: unknown): err is AppError => {
   );
 };
 
-// schema validation on api requests payloads(client side) or responses(server side)?
 const handleZodError = (err: ZodError) => {
   const message = `Validation failed: ${err.issues.length} error(s)`;
-  // Parse Zod issues into structured details
   const details = err.issues.map((issue) => ({
     code: issue.code,
     message: issue.message,
@@ -43,8 +40,6 @@ const handleZodError = (err: ZodError) => {
  * Helper to classify Axios errors into AppError. Used internally by normalizeError.
  */
 export function processAxiosError(error: AxiosError<ErrorResponse>): AppError {
-  // Network/connection errors
-  // do we have an error.response.data
   if (error.code == "ERR_NETWORK" || !error.response) {
     return new AppError(
       "Network connection failed. Please check your internet connection.",
@@ -66,7 +61,6 @@ export function processAxiosError(error: AxiosError<ErrorResponse>): AppError {
     }
   }
 
-  // Server errors or unknown HTTP errors
   return new AppError(
     "Something went very wrong!",
     ErrorCode.INTERNAL_ERROR,
@@ -129,7 +123,6 @@ export function isDeactivatedError(error: AppError): boolean {
  * Order matters: Check specific error types (AxiosError, ZodError) before generic Error.
  */
 export function normalizeError(error: unknown): AppError {
-  // Already normalized
   if (import.meta.env.MODE === "development") {
     console.log({ error }, "normalizeError DEV ONLY");
   }
@@ -140,20 +133,14 @@ export function normalizeError(error: unknown): AppError {
 
   // Axios errors (HTTP/network) - check before generic Error since AxiosError extends Error
   if (isAxiosError(error)) {
-    // either network error or HTTP error response
-    // if we have a response with data, try to extract AppError from it
-    // otherwise classify as network error and create generic AppError
     return processAxiosError(error);
   }
 
   // Zod validation errors - check before generic Error since ZodError extends Error
-  // to check schema validation errors on client side
-  // on client side we only expect zod errors from schema validation of api responses or local form validations
   if (isClientZodError(error)) {
     return handleZodError(error);
   }
 
-  // Generic JavaScript errors (after specific Error subtypes)
   if (error instanceof Error) {
     return new AppError(
       "We encountered an unexpected issue. Please try again later.",
@@ -161,7 +148,6 @@ export function normalizeError(error: unknown): AppError {
     );
   }
 
-  // String errors
   if (typeof error === "string") {
     return new AppError(
       "Something unexpected happened. Please refresh the page and try again.",
@@ -169,7 +155,6 @@ export function normalizeError(error: unknown): AppError {
     );
   }
 
-  // Fallback for unknown error types
   return new AppError(
     "An unknown error occurred",
     ErrorCode.INTERNAL_ERROR,

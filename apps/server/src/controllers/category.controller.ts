@@ -27,8 +27,6 @@ export const getCategoryById: ValidatedHandler = defineHandler(
   },
 );
 
-// * ADMIN CONTROLLERS
-
 export const createCategory: ValidatedHandler = defineHandler(
   CategoryCreateRequestSchema,
   async (req, res) => {

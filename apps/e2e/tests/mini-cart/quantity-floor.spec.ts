@@ -6,7 +6,6 @@ test.describe("Mini-cart quantity", () => {
     signUpFreshShopper,
     catalogue,
   }) => {
-    // 1. Sign up a fresh shopper, add the first catalogue product and open the mini-cart
     await signUpFreshShopper();
     const [product] = await catalogue.products();
 
@@ -32,7 +31,6 @@ test.describe("Mini-cart quantity", () => {
     await expect(cartHeading).toBeVisible();
     await expect(decrease).toBeDisabled();
 
-    // 2. Increase once, then decrease once
     await increase.click();
     await expect(quantityControl.getByText("2", { exact: true })).toBeVisible();
     await expect(decrease).toBeEnabled();

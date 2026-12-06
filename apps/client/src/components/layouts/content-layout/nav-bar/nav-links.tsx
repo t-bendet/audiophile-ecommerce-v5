@@ -22,7 +22,6 @@ export const NavLinks = () => {
           }
           to={paths.home.path}
           onMouseEnter={() => {
-            // Pre-fetch the category data when hovering over the link
             queryClient.prefetchQuery(getFeaturedProductQueryOptions());
             queryClient.prefetchQuery(getShowCaseProductsQueryOptions());
           }}
@@ -43,7 +42,6 @@ export const NavLinks = () => {
               }
               to={paths.category.getHref(name)}
               onMouseEnter={() => {
-                // Pre-fetch the category data when hovering over the link
                 queryClient.prefetchQuery(
                   getProductsByCategoryQueryOptions(name),
                 );

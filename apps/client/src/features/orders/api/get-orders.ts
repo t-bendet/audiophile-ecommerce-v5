@@ -25,8 +25,6 @@ import {
 import cartKeys from "../../cart/api/cart-keys";
 import orderKeys from "./order-keys";
 
-// ** CreateOrder
-
 type TCreateOrder = TMutationHandler<CreateOrderResponse, CreateOrderInput>;
 
 const createOrder: TCreateOrder = async ({
@@ -40,12 +38,7 @@ const createOrder: TCreateOrder = async ({
     billingAddress,
     paymentMethod,
   });
-  const result = CreateOrderResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return CreateOrderResponseSchema.parse(response.data);
 };
 
 export const useCreateOrder = () => {
@@ -54,14 +47,11 @@ export const useCreateOrder = () => {
   return useMutation({
     mutationFn: createOrder,
     onSuccess: () => {
-      // Invalidate both order and cart queries
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
       queryClient.invalidateQueries({ queryKey: cartKeys.all });
     },
   });
 };
-
-// ** GetOrder
 
 type TGetOrder = TBaseHandler<
   GetOrderResponse,
@@ -71,12 +61,7 @@ type TGetOrder = TBaseHandler<
 const getOrder: TGetOrder = async ({ orderId, signal }) => {
   const api = getApi();
   const response = await api.get(`/orders/${orderId}`, { signal });
-  const result = GetOrderResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return GetOrderResponseSchema.parse(response.data);
 };
 
 export const getOrderQueryOptions = (orderId: string) =>
@@ -84,8 +69,6 @@ export const getOrderQueryOptions = (orderId: string) =>
     queryKey: orderKeys.detail(orderId),
     queryFn: ({ signal }: TBaseRequestParams) => getOrder({ orderId, signal }),
   });
-
-// ** ListOrders
 
 type TListOrders = TBaseHandler<
   ListOrdersResponse,
@@ -107,12 +90,7 @@ const listOrders: TListOrders = async ({
   if (paymentStatus) params.append("paymentStatus", paymentStatus);
 
   const response = await api.get(`/orders?${params.toString()}`, { signal });
-  const result = ListOrdersResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ListOrdersResponseSchema.parse(response.data);
 };
 
 export const listOrdersQueryOptions = (

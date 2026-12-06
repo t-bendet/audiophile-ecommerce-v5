@@ -15,8 +15,6 @@ import {
 import { queryOptions } from "@tanstack/react-query";
 import productKeys from "./product-keys";
 
-// ** GetProductById
-
 type TGetProductById = TBaseHandler<
   ProductGetByIdResponse,
   TExtendsRequestParams<{ id: string }>
@@ -25,12 +23,7 @@ type TGetProductById = TBaseHandler<
 const getProductById: TGetProductById = async ({ id, signal }) => {
   const api = getApi();
   const response = await api.get(`/products/${id}`, { signal });
-  const result = ProductGetByIdResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ProductGetByIdResponseSchema.parse(response.data);
 };
 
 export const getProductByIdQueryOptions = (id: string) =>
@@ -40,8 +33,6 @@ export const getProductByIdQueryOptions = (id: string) =>
     refetchOnMount: false, // Prevent refetch when component remounts during navigation
   });
 
-// ** GetProductBySlug
-
 type TGetProductBySlug = TBaseHandler<
   ProductGetBySlugResponse,
   TExtendsRequestParams<{ slug: string }>
@@ -50,12 +41,7 @@ type TGetProductBySlug = TBaseHandler<
 const getProductBySlug: TGetProductBySlug = async ({ slug, signal }) => {
   const api = getApi();
   const response = await api.get(`/products/slug/${slug}`, { signal });
-  const result = ProductGetBySlugResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ProductGetBySlugResponseSchema.parse(response.data);
 };
 
 export const getProductBySlugQueryOptions = (slug: string) =>
@@ -66,19 +52,12 @@ export const getProductBySlugQueryOptions = (slug: string) =>
     refetchOnMount: false, // Prevent refetch when component remounts during navigation
   });
 
-// ** GetFeaturedProduct
-
 type TGetFeaturedProduct = TBaseHandler<ProductGetFeaturedResponse>;
 
 const getFeaturedProduct: TGetFeaturedProduct = async ({ signal }) => {
   const api = getApi();
   const response = await api.get("/products/featured", { signal });
-  const result = ProductGetFeaturedResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ProductGetFeaturedResponseSchema.parse(response.data);
 };
 
 export const getFeaturedProductQueryOptions = () =>

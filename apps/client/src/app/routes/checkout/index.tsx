@@ -47,7 +47,6 @@ export default function CheckoutPage() {
 
   const isUpdating = updateCartItem.isPending || removeFromCart.isPending;
 
-  // Calculate totals
   const {
     subtotal,
     shippingCost: shipping,
@@ -101,13 +100,11 @@ export default function CheckoutPage() {
                 <CheckoutForm onOrderCreated={setCreatedOrder} />
               </div>
 
-              {/* Right Column - Order Summary */}
               <div className="rounded-lg bg-white p-6 text-neutral-900 shadow">
                 <h2 className="mb-6 text-xl font-bold tracking-300 uppercase">
                   summary
                 </h2>
 
-                {/* Cart Items */}
                 <div className="mb-6 text-neutral-900">
                   {cart.data.items.map((item) => (
                     <CartItem
@@ -121,7 +118,6 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
-                {/* Price Breakdown */}
                 <div className="space-y-3 border-t pt-4 text-neutral-600">
                   <div className="flex justify-between text-sm">
                     <span className="text-neutral-600">Subtotal</span>

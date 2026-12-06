@@ -1,11 +1,14 @@
 import { prisma } from "@repo/database";
 import {
   AppError,
+  CONFIG_SLOTS,
+  SLOT_IMAGE,
   ErrorCode,
   type Config,
   type ConfigCreateInput,
   type ConfigDTO,
   type ConfigQueryParams,
+  type ConfigSlot,
   type ConfigSelect,
   type ConfigUpdateInput,
   type ErrorDetail,
@@ -22,30 +25,10 @@ const CONFIG_QUERY_FIELDS = [
 
 const CONFIG_UPDATE_FIELDS = [
   "name",
-  "featuredProductId",
-  "showCaseCoverId",
-  "showCaseWideId",
-  "showCaseGridId",
+  ...CONFIG_SLOTS,
 ] as const satisfies readonly (keyof ConfigUpdateInput)[];
 
-/** The four product slots the homepage renders, each with the image it needs. */
-const CONFIG_SLOTS = [
-  "featuredProductId",
-  "showCaseCoverId",
-  "showCaseWideId",
-  "showCaseGridId",
-] as const satisfies readonly (keyof Config)[];
-
-type ConfigSlot = (typeof CONFIG_SLOTS)[number];
-
 type SlotIds = Record<ConfigSlot, string>;
-
-const SLOT_IMAGE = {
-  featuredProductId: "featuredImage",
-  showCaseCoverId: "showCaseImage",
-  showCaseWideId: "showCaseImage",
-  showCaseGridId: "showCaseImage",
-} as const satisfies Record<ConfigSlot, string>;
 
 const slotDetail = (slot: ConfigSlot, message: string): ErrorDetail => ({
   code: "custom",
@@ -71,17 +54,15 @@ export class ConfigService extends AbstractCrudService<
   ): Promise<{ data: Config[]; total: number }> {
     const { skip, take, sort } = params;
 
-    const where = this.buildConfigWhere();
     const orderBy = parseOrderBy(sort, CONFIG_QUERY_FIELDS);
 
     const [data, total] = await prisma.$transaction([
       prisma.config.findMany({
-        where,
         skip,
         take,
         orderBy,
       }),
-      prisma.config.count({ where }),
+      prisma.config.count(),
     ]);
     return { data, total };
   }
@@ -128,7 +109,6 @@ export class ConfigService extends AbstractCrudService<
     return super.update(id, input);
   }
 
-  // A slot the body sent that shares its product with another slot.
   private duplicateSlotDetails(slots: SlotIds, sent: ConfigSlot[]) {
     return sent
       .filter((slot) =>
@@ -141,7 +121,6 @@ export class ConfigService extends AbstractCrudService<
       );
   }
 
-  // A slot the body sent whose product is missing the image the slot renders.
   private async slotImageDetails(slots: SlotIds, sent: ConfigSlot[]) {
     const products = await prisma.product.findMany({
       where: { id: { in: sent.map((slot) => slots[slot]) } },
@@ -156,7 +135,7 @@ export class ConfigService extends AbstractCrudService<
         return [
           slotDetail(
             slot,
-            slot === "featuredProductId"
+            SLOT_IMAGE[slot] === "featuredImage"
               ? "The featured product needs a featured image"
               : "A showcase product needs a showcase image",
           ),
@@ -175,13 +154,6 @@ export class ConfigService extends AbstractCrudService<
     return this.falseOnMissingRecord(() =>
       prisma.config.delete({ where: { id } }),
     );
-  }
-
-  // ===== Private Query Builders =====
-
-  private buildConfigWhere() {
-    // Config typically has no filters (singleton pattern)
-    return {};
   }
 
   async getUniqueConfig(): Promise<ConfigDTO | null> {

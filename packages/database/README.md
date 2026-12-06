@@ -27,11 +27,10 @@ selects the opt-in route-test database; the test setup ignores an ambient `DATAB
 Tests truncate their database, so never set `TEST_DATABASE_URL` to the development database or
 Atlas. See the [server testing guide](../../apps/server/README.md) for fixtures and setup.
 
-E2E seeds **before** pushing the schema, because seed drops indexes and push rebuilds them.
-Use `pnpm test:e2e` and the [E2E guide](../../apps/e2e/README.md) rather than rearranging those steps.
+The local seed command rebuilds schema indexes after replacing the documents. The [E2E suite](../../apps/e2e/README.md) uses the same command against its dedicated database.
 
 Before changing the MongoDB version, read [ADR 0004](../../docs/adr/0004-local-mongodb-is-a-docker-replica-set-on-8-2.md).
-The Docker image and the route-test setup's `MONGODB_VERSION` must stay aligned.
+Set the version in the Compose image tag. The route-test setup and CI read it there.
 
 Orders embed an `events` list recording each status, timestamp, actor and optional shipment tracking. Older orders without events are read with a synthesized Pending event; they are not backfilled.
 
@@ -64,7 +63,7 @@ Two scripts write the catalogue, and the difference matters because one of them 
 at Atlas and the other is not.
 
 `pnpm db:seed` (`src/seed/index.ts`) runs `dropDatabase` and then `create`s everything: six demo
-users, the categories, the products, the config. It is the local "give me a clean database"
+users, the categories, the products, the config. The command then runs `prisma db push --skip-generate` to restore the schema indexes removed by the drop. It is the local "give me a clean database"
 command and `db:reset` builds on it. Never point it at production: it deletes every user, cart
 and order, and because every product is re-created with a fresh `_id`, it also dangles the
 `productId` in any order that survived.

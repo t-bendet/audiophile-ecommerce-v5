@@ -1,44 +1,41 @@
-import type { ConfigDTO, ProductDTO } from "@repo/domain";
+import {
+  CONFIG_SLOTS,
+  SLOT_IMAGE,
+  type ConfigDTO,
+  type ConfigSlot,
+  type ProductDTO,
+} from "@repo/domain";
 
-/** The four homepage slots, in the order the page renders them. */
-export const HOMEPAGE_SLOTS = [
-  {
-    key: "featuredProductId",
+const SLOT_PRESENTATION = {
+  featuredProductId: {
     label: "Featured",
-    image: "featuredImage",
     hint: "The hero at the top of the home page.",
   },
-  {
-    key: "showCaseCoverId",
+  showCaseCoverId: {
     label: "Showcase cover",
-    image: "showCaseImage",
     hint: "The large orange showcase card.",
   },
-  {
-    key: "showCaseWideId",
+  showCaseWideId: {
     label: "Showcase wide",
-    image: "showCaseImage",
     hint: "The full-width showcase band.",
   },
-  {
-    key: "showCaseGridId",
+  showCaseGridId: {
     label: "Showcase grid",
-    image: "showCaseImage",
     hint: "The half-width showcase card.",
   },
-] as const;
+} satisfies Record<ConfigSlot, { label: string; hint: string }>;
+
+export const HOMEPAGE_SLOTS = CONFIG_SLOTS.map((key) => ({
+  key,
+  ...SLOT_PRESENTATION[key],
+}));
 
 export type HomepageSlot = (typeof HOMEPAGE_SLOTS)[number];
-export type SlotKey = HomepageSlot["key"];
-
+export type SlotKey = ConfigSlot;
 export type SlotIds = Pick<ConfigDTO, SlotKey>;
 
-export const toSlotIds = (config: ConfigDTO): SlotIds => ({
-  featuredProductId: config.featuredProductId,
-  showCaseCoverId: config.showCaseCoverId,
-  showCaseWideId: config.showCaseWideId,
-  showCaseGridId: config.showCaseGridId,
-});
+export const toSlotIds = (config: ConfigDTO): SlotIds =>
+  Object.fromEntries(CONFIG_SLOTS.map((key) => [key, config[key]])) as SlotIds;
 
 export type SlotOption = {
   id: string;
@@ -57,7 +54,7 @@ export const slotOptions = (
   slot: SlotKey,
   chosen: SlotIds,
 ): SlotOption[] => {
-  const { image } = HOMEPAGE_SLOTS.find((entry) => entry.key === slot)!;
+  const image = SLOT_IMAGE[slot];
   const elsewhere = new Set(
     HOMEPAGE_SLOTS.filter((entry) => entry.key !== slot).map(
       (entry) => chosen[entry.key],

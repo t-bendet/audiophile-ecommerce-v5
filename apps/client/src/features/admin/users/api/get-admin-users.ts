@@ -16,17 +16,8 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { type ZodType } from "zod";
 import { AdminUserFilters, toSearchParams } from "../filters";
 import adminUserKeys from "./admin-user-keys";
-
-const parseEnvelope = <T>(schema: ZodType<T>, data: unknown): T => {
-  const result = schema.safeParse(data);
-  if (result.success) return result.data;
-  throw result.error;
-};
-
-// ** ListAdminUsers
 
 type TListAdminUsers = TBaseHandler<
   UserGetAllResponse,
@@ -39,7 +30,7 @@ const listAdminUsers: TListAdminUsers = async ({ filters, signal }) => {
     `/users?${toSearchParams(filters).toString()}`,
     { signal },
   );
-  return parseEnvelope(UserGetAllResponseSchema, response.data);
+  return UserGetAllResponseSchema.parse(response.data);
 };
 
 export const adminUsersQueryOptions = (filters: AdminUserFilters = {}) =>
@@ -49,8 +40,6 @@ export const adminUsersQueryOptions = (filters: AdminUserFilters = {}) =>
       listAdminUsers({ filters, signal }),
   });
 
-// ** GetAdminUser
-
 type TGetAdminUser = TBaseHandler<
   UserDTOResponse,
   TExtendsRequestParams<{ userId: string }>
@@ -59,7 +48,7 @@ type TGetAdminUser = TBaseHandler<
 const getAdminUser: TGetAdminUser = async ({ userId, signal }) => {
   const api = getApi();
   const response = await api.get(`/users/${userId}`, { signal });
-  return parseEnvelope(UserDTOResponseSchema, response.data);
+  return UserDTOResponseSchema.parse(response.data);
 };
 
 export const adminUserQueryOptions = (userId: string) =>
@@ -69,15 +58,13 @@ export const adminUserQueryOptions = (userId: string) =>
       getAdminUser({ userId, signal }),
   });
 
-// ** UpdateUser
-
 const updateUser = async (
   userId: string,
   body: { active: boolean } | { role: ROLE },
 ): Promise<UserDTOResponse> => {
   const api = getApi();
   const response = await api.patch(`/users/${userId}`, body);
-  return parseEnvelope(UserDTOResponseSchema, response.data);
+  return UserDTOResponseSchema.parse(response.data);
 };
 
 /** Deactivate or reactivate; a saved change refreshes every admin user list and detail. */

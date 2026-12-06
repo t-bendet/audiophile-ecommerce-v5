@@ -18,7 +18,6 @@ export async function syncGuestCartToServer(
   const guestCart = getGuestCart();
 
   if (guestCart.items.length === 0) {
-    // No items to sync
     return;
   }
 
@@ -34,9 +33,7 @@ export async function syncGuestCartToServer(
     const parsed = SyncCartResponseSchema.parse(response.data);
 
     clearGuestCart();
-    // Seed the authenticated cart cache so the merged cart is available at once
     queryClient.setQueryData(getCartQueryOptions(true).queryKey, parsed);
-    // Invalidate cart queries to fetch the merged server cart
     await queryClient.invalidateQueries({ queryKey: cartKeys.all });
   } catch (error) {
     // Log error but don't throw - cart sync is not critical

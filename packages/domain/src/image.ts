@@ -11,8 +11,6 @@ import { z } from "zod";
  * is joined once, by the server, and never persisted.
  */
 
-// * ===== Persisted Schemas (accepted on create and update) =====
-
 export const IMAGE_KEY_PATTERN =
   /^(products|categories)\/[a-z0-9-]+\/[a-z0-9-]+\.(jpg|png|webp|avif)$/;
 
@@ -54,8 +52,6 @@ export const ResponsiveImageSchema = z
   })
   .strict() satisfies z.ZodType<ResponsiveImage>;
 
-// * ===== DTO Schemas (what the API returns) =====
-
 export const ImageVariantDTOSchema = z
   .object({
     src: z.url("Src must be a valid URL"),
@@ -82,8 +78,6 @@ export const ResponsiveImageDTOSchema = z
 export type ImageVariantDTO = z.infer<typeof ImageVariantDTOSchema>;
 export type SingleImageDTO = z.infer<typeof SingleImageDTOSchema>;
 export type ResponsiveImageDTO = z.infer<typeof ResponsiveImageDTOSchema>;
-
-// * ===== Resolution =====
 
 /** Joins the media host onto a key. The only place the two ever meet. */
 export const resolveImageUrl = (baseUrl: string, key: ImageKey) =>

@@ -22,18 +22,9 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { type ZodType } from "zod";
 import adminStatsKeys from "../../stats/api/admin-stats-keys";
 import { AdminOrderFilters, toSearchParams } from "../filters";
 import adminOrderKeys from "./admin-order-keys";
-
-const parseEnvelope = <T>(schema: ZodType<T>, data: unknown): T => {
-  const result = schema.safeParse(data);
-  if (result.success) return result.data;
-  throw result.error;
-};
-
-// ** ListAdminOrders
 
 type TListAdminOrders = TBaseHandler<
   AdminListOrdersResponse,
@@ -46,7 +37,7 @@ const listAdminOrders: TListAdminOrders = async ({ filters, signal }) => {
     `/admin/orders?${toSearchParams(filters).toString()}`,
     { signal },
   );
-  return parseEnvelope(AdminListOrdersResponseSchema, response.data);
+  return AdminListOrdersResponseSchema.parse(response.data);
 };
 
 export const adminOrdersQueryOptions = (filters: AdminOrderFilters = {}) =>
@@ -56,8 +47,6 @@ export const adminOrdersQueryOptions = (filters: AdminOrderFilters = {}) =>
       listAdminOrders({ filters, signal }),
   });
 
-// ** GetAdminOrder
-
 type TGetAdminOrder = TBaseHandler<
   AdminGetOrderResponse,
   TExtendsRequestParams<{ orderId: string }>
@@ -66,7 +55,7 @@ type TGetAdminOrder = TBaseHandler<
 const getAdminOrder: TGetAdminOrder = async ({ orderId, signal }) => {
   const api = getApi();
   const response = await api.get(`/admin/orders/${orderId}`, { signal });
-  return parseEnvelope(AdminGetOrderResponseSchema, response.data);
+  return AdminGetOrderResponseSchema.parse(response.data);
 };
 
 export const adminOrderQueryOptions = (orderId: string) =>
@@ -76,15 +65,13 @@ export const adminOrderQueryOptions = (orderId: string) =>
       getAdminOrder({ orderId, signal }),
   });
 
-// ** UpdateOrderStatus / UpdatePaymentStatus
-
 const updateOrderStatus = async (
   orderId: string,
   body: UpdateOrderStatusInput,
 ): Promise<UpdateOrderStatusResponse> => {
   const api = getApi();
   const response = await api.patch(`/orders/${orderId}/status`, body);
-  return parseEnvelope(UpdateOrderStatusResponseSchema, response.data);
+  return UpdateOrderStatusResponseSchema.parse(response.data);
 };
 
 const updatePaymentStatus = async (
@@ -93,7 +80,7 @@ const updatePaymentStatus = async (
 ): Promise<UpdatePaymentStatusResponse> => {
   const api = getApi();
   const response = await api.patch(`/orders/${orderId}/payment-status`, body);
-  return parseEnvelope(UpdatePaymentStatusResponseSchema, response.data);
+  return UpdatePaymentStatusResponseSchema.parse(response.data);
 };
 
 /**

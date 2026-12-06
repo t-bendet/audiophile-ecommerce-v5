@@ -1,5 +1,6 @@
 import { NAME, prisma, type ResponsiveImage } from "@repo/database";
 import {
+  CONFIG_SLOTS,
   AppError,
   ErrorCode,
   Meta,
@@ -82,8 +83,6 @@ export class ProductService extends AbstractCrudService<
       },
     };
   }
-
-  // ===== Private Query Builders =====
 
   private buildProductWhere(name?: string): ProductWhereInput {
     if (!name) {
@@ -178,12 +177,7 @@ export class ProductService extends AbstractCrudService<
       prisma.orderItem.count({ where: { productId: id } }),
       prisma.config.count({
         where: {
-          OR: [
-            { featuredProductId: id },
-            { showCaseCoverId: id },
-            { showCaseWideId: id },
-            { showCaseGridId: id },
-          ],
+          OR: CONFIG_SLOTS.map((slot) => ({ [slot]: id })),
         },
       }),
     ]);
@@ -221,7 +215,6 @@ export class ProductService extends AbstractCrudService<
   async getProductsByCategoryName(
     categoryName: NAME,
   ): Promise<{ data: ProductsByCategoryNameDTO[]; meta: Meta }> {
-    // Find category by name
     const products = await prisma.product.findMany({
       where: {
         category: {
@@ -244,10 +237,6 @@ export class ProductService extends AbstractCrudService<
       },
     });
 
-    if (!products) {
-      throw new AppError("Products not found", ErrorCode.NOT_FOUND);
-    }
-
     return {
       data: products.map((product) => ({
         ...product,
@@ -264,18 +253,9 @@ export class ProductService extends AbstractCrudService<
     };
   }
 
-  /**
-   * Get related products based on category similarity and price range
-   * Algorithm:
-   * 1. Find products in same category OR within ±20% price range
-   * 2. If less than 3 found, backfill with any other products
-   * 3. Return max 3 products
-   */
-
   async getRelatedProducts(
     productId: string,
   ): Promise<{ data: ProductRelatedProductsDTO[]; meta: Meta }> {
-    // Get base product info
     const product = await prisma.product.findUnique({
       where: { id: productId },
       select: { categoryId: true, price: true },
@@ -285,11 +265,9 @@ export class ProductService extends AbstractCrudService<
       throw new AppError("Product not found", ErrorCode.NOT_FOUND);
     }
 
-    // Business logic: Define similarity rules
     const priceRangeMultiplier = 0.2; // ±20%
     const minRelatedProducts = 3;
 
-    // Find related products by category or price similarity
     const relatedProducts = await prisma.product.findMany({
       where: {
         id: { not: productId },
@@ -316,7 +294,6 @@ export class ProductService extends AbstractCrudService<
       take: minRelatedProducts,
     });
 
-    // Backfill if we don't have enough related products
     if (relatedProducts.length < minRelatedProducts) {
       const excludedIds = [productId, ...relatedProducts.map((p) => p.id)];
       const remainingCount = minRelatedProducts - relatedProducts.length;
@@ -360,12 +337,7 @@ export class ProductService extends AbstractCrudService<
     };
   }
 
-  /**
-   * Get showcase products from config
-   * Returns products mapped to their showcase positions (cover, wide, grid)
-   */
   async getShowCaseProducts(): Promise<ProductShowCaseProductsDTO> {
-    // Fetch config to know which products to showcase
     const select = {
       shortLabel: true,
       id: true,
@@ -400,11 +372,6 @@ export class ProductService extends AbstractCrudService<
       );
     }
 
-    // Get the showcase product IDs from config
-
-    // Business logic: Map products to their positions
-
-    // Validate all positions are filled
     if (!config.showCaseCover || !config.showCaseWide || !config.showCaseGrid) {
       throw new AppError(
         "Incomplete showcase configuration",
@@ -456,7 +423,6 @@ export class ProductService extends AbstractCrudService<
       throw new AppError("Featured product not found", ErrorCode.NOT_FOUND);
     }
 
-    // Business validation: Featured product must have required fields
     if (!config.featuredProduct.featuredImageText) {
       throw new AppError(
         "Featured product missing featured text",
@@ -480,5 +446,4 @@ export class ProductService extends AbstractCrudService<
   }
 }
 
-// Export singleton instance
 export const productService = new ProductService();

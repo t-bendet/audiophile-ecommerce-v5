@@ -45,7 +45,6 @@ export class OrderService extends AbstractCrudService<
    * Transform Order entity to OrderDTO
    */
   protected toDTO(entity: Order): OrderDTO {
-    // Transform order items with product details
     const items: OrderItemDTO[] = (entity.items || []).map((item) => ({
       id: item.id,
       productId: item.productId,
@@ -105,10 +104,8 @@ export class OrderService extends AbstractCrudService<
     userId: string,
     orderInput: CreateOrderInput,
   ): Promise<OrderDTO> {
-    // Get user's cart
     const cart = await cartService.getOrCreateCart(userId);
 
-    // Validate cart has items
     if (!cart.items || cart.items.length === 0) {
       throw new AppError(
         "Cannot create order from empty cart",
@@ -116,14 +113,11 @@ export class OrderService extends AbstractCrudService<
       );
     }
 
-    // Calculate order totals
     const { subtotal, shippingCost, tax, total } = calculateOrderTotals(
       cart.subtotal,
     );
 
-    // Create order with items in a transaction
     const order = await prisma.$transaction(async (tx) => {
-      // Create order
       const newOrder = await tx.order.create({
         data: {
           userId,
@@ -142,7 +136,6 @@ export class OrderService extends AbstractCrudService<
         },
       });
 
-      // Create order items from cart items
       await Promise.all(
         cart.items.map((cartItem) =>
           tx.orderItem.create({
@@ -156,12 +149,10 @@ export class OrderService extends AbstractCrudService<
         ),
       );
 
-      // Clear cart after successful order creation
       await tx.cartItem.deleteMany({
         where: { cart: { userId } },
       });
 
-      // Fetch complete order with items
       return tx.order.findUnique({
         where: { id: newOrder.id },
         include: ORDER_INCLUDE,
@@ -188,7 +179,6 @@ export class OrderService extends AbstractCrudService<
       throw new AppError("Order not found", ErrorCode.ORDER_NOT_FOUND);
     }
 
-    // Verify ownership
     if (order.userId !== userId) {
       throw new AppError("Forbidden", ErrorCode.FORBIDDEN);
     }
@@ -417,8 +407,6 @@ export class OrderService extends AbstractCrudService<
     return order;
   }
 
-  // ===== Private Query Builders =====
-
   private buildOrderWhere({
     userId,
     status,
@@ -442,8 +430,6 @@ export class OrderService extends AbstractCrudService<
       }),
     };
   }
-
-  // ===== Abstract Method Implementations =====
 
   protected async persistFindMany(
     params: Pagination & OrderQueryParams,

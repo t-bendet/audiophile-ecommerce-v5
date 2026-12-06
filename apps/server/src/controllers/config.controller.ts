@@ -17,8 +17,6 @@ export const getConfig: ValidatedHandler = defineHandler(
   },
 );
 
-// * ADMIN CONTROLLERS
-
 export const createConfig: ValidatedHandler = defineHandler(
   ConfigCreateRequestSchema,
   async (req, res) => {

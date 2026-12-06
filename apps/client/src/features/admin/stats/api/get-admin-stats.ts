@@ -20,9 +20,7 @@ type TGetAdminStats = TBaseHandler<
 const getAdminStats: TGetAdminStats = async ({ period, signal }) => {
   const api = getApi();
   const response = await api.get(`/admin/stats?period=${period}`, { signal });
-  const result = GetStatsResponseSchema.safeParse(response.data);
-  if (result.success) return result.data;
-  throw result.error;
+  return GetStatsResponseSchema.parse(response.data);
 };
 
 export const adminStatsQueryOptions = (period: StatsPeriod) =>

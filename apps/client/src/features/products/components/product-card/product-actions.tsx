@@ -37,7 +37,6 @@ export default function ProductActions(props: {
   const handleAddToCart = async () => {
     if (!id) return;
 
-    // Fetch product details from cache or server
     const productData = await queryClient.ensureQueryData(
       getProductBySlugQueryOptions(slug),
     );

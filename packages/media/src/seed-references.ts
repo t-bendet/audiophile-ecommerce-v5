@@ -1,16 +1,10 @@
 import { categoryData } from "@repo/database/seed/categories";
-import {
-  earphonesProductData,
-  headphonesProductData,
-  speakersProductData,
-} from "@repo/database/seed/products";
+import { CATALOGUE } from "@repo/database/seed/products";
 import type { ImageReference } from "./check.js";
 
 const seedData = () => [
   categoryData,
-  headphonesProductData,
-  earphonesProductData,
-  speakersProductData,
+  ...CATALOGUE.map(([, products]) => products),
 ];
 
 /**

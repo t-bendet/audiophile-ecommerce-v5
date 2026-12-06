@@ -26,12 +26,10 @@ export function RouteErrorBoundary() {
   }
 
   if (isRouteErrorResponse(error)) {
-    // React Router Response errors - extract directly without normalization
     statusCode = error.status;
     title = error.statusText || `Error ${statusCode}`;
     message = error.data || "An error occurred";
   } else {
-    // All other errors - normalize first
     const normalizedError = normalizeError(error);
 
     // A dead session cannot be retried; only signing in again fixes it.
@@ -46,7 +44,6 @@ export function RouteErrorBoundary() {
     title = "Request Failed";
     message = normalizedError.message;
 
-    // Special case for NOT_FOUND code
     if (normalizedError.code === ErrorCode.NOT_FOUND) {
       title = "Not Found";
     }

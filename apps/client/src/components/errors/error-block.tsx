@@ -15,8 +15,6 @@ const ErrorBlock = ({
   onReset,
   containerClasses,
 }: TErrorBlockProps) => {
-  // Re-throw critical errors so they bubble to router boundary
-
   return (
     <Container
       classes={cn("flex items-center justify-center", containerClasses)}

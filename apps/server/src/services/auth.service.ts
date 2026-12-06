@@ -108,7 +108,6 @@ export class AuthService {
   async signup(
     data: AuthSignUpRequest,
   ): Promise<{ user: UserDTO; token: string }> {
-    // Create user with Prisma (password hashing happens via schema defaults)
     const user = await prisma.user
       .create({
         data: {
@@ -124,7 +123,6 @@ export class AuthService {
         throw err;
       });
 
-    // Generate token
     const token = this.signToken(user.id, user.passwordChangedAt);
     const userDTO = this.toDTO(user);
     return {
@@ -140,7 +138,6 @@ export class AuthService {
    * @returns User data without password
    */
   async login({ email, password }: AuthLoginRequest): Promise<AuthSessionDTO> {
-    // Find user with password field
     const user = await prisma.user.findUnique({
       where: { email },
       omit: {
@@ -155,7 +152,6 @@ export class AuthService {
       );
     }
 
-    // Validate password using Prisma's custom method
     const isPasswordValid = await prisma.user.validatePassword(
       password,
       user.password,
@@ -173,10 +169,8 @@ export class AuthService {
       throw accountDeactivatedError();
     }
 
-    // Generate token
     const token = this.signToken(user.id, user.passwordChangedAt);
 
-    // Remove password from returned user object
     const { password: _, ...userWithoutPassword } = user;
     const userDTO = this.toDTO(userWithoutPassword);
 
@@ -198,7 +192,6 @@ export class AuthService {
     currentPassword: string,
     newPassword: string,
   ): Promise<AuthSessionDTO> {
-    // Get user with password field
     const user = await prisma.user.findUnique({
       where: { id: userId },
       omit: {
@@ -221,7 +214,6 @@ export class AuthService {
       );
     }
 
-    // Validate current password
     const isPasswordValid = await prisma.user.validatePassword(
       currentPassword,
       user.password,
@@ -242,7 +234,6 @@ export class AuthService {
       );
     }
 
-    // Update password
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: {
@@ -251,7 +242,6 @@ export class AuthService {
       },
     });
 
-    // Generate new token
     const token = this.signToken(updatedUser.id, updatedUser.passwordChangedAt);
     const userDTO = this.toDTO(updatedUser);
 
@@ -375,7 +365,6 @@ export class AuthService {
    * Resolve the user a JWT token names, or throw the reason the session is over.
    */
   async validateTokenAndGetUser(token: string | null): Promise<UserPublicInfo> {
-    //* 1) Validate Token
     if (token === null) {
       throw new AppError(
         "You ar not logged in! Please log in to gain access",
@@ -384,7 +373,6 @@ export class AuthService {
     }
     const decoded = this.verifyToken(token);
 
-    // //* 2) check if user still exists
     const currentUser = await prisma.user.findUnique({
       where: { id: decoded.id },
     });
@@ -396,12 +384,10 @@ export class AuthService {
       );
     }
 
-    // //* 3) a deactivated account's session ends on its next request
     if (!currentUser.active) {
       throw accountDeactivatedError();
     }
 
-    // //* 4) check if user changed password after the token was issued
     if (currentUser.passwordChangedAt) {
       // Older tokens have only second-resolution iat; new tokens carry the exact password version.
       const hasPasswordChanged =

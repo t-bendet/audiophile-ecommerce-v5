@@ -10,13 +10,8 @@ type Env = z.infer<typeof EnvSchema>;
 
 let validatedEnv: Env | null = null;
 
-/**
- * Validate and initialize environment variables.
- * Must be called once at app startup within ErrorBoundary context.
- * Throws AppError if validation fails.
- */
-function initializeEnv(): void {
-  if (validatedEnv) return;
+export function getEnv(): Env {
+  if (validatedEnv) return validatedEnv;
 
   const extractedEnvVars = Object.entries(import.meta.env).reduce<
     Record<string, string>
@@ -39,24 +34,5 @@ function initializeEnv(): void {
     );
   }
   validatedEnv = parsedEnv.data;
-  return;
-}
-
-/**
- * Get validated environment variables.
- * Returns cached env if already initialized, otherwise throws error.
- */
-export function getEnv(): Env {
-  if (!validatedEnv) {
-    throw new AppError(
-      "Environment not initialized. Call initializeEnv() first.",
-      ErrorCode.INTERNAL_ERROR,
-    );
-  }
   return validatedEnv;
 }
-
-export const InitializeEnv = () => {
-  initializeEnv();
-  return null;
-};

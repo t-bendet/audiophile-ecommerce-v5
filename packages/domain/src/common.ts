@@ -2,8 +2,6 @@ import { z } from "zod";
 import { AppError } from "./app-error.js";
 import { ErrorCode } from "./error-codes.js";
 
-// ===== Envelope Pattern - Response Wrapper =====
-
 /**
  * Pagination metadata for list responses
  */
@@ -49,8 +47,6 @@ export const ErrorObjectSchema = z.object({
 
 export type ErrorObject = z.infer<typeof ErrorObjectSchema>;
 
-// ===== Specific Response Types =====
-
 /**
  * Success response for single item
  */
@@ -94,8 +90,6 @@ export type ErrorResponse = {
  */
 export type ApiResponse<T = unknown> =
   SingleItemResponse<T> | ListResponse<T> | EmptyResponse | ErrorResponse;
-
-// ===== Helper Functions =====
 
 /**
  * Create a successful response for a single item
@@ -145,8 +139,6 @@ export function createErrorResponse(options: ErrorObject): ErrorResponse {
   };
 }
 
-// ===== Type Guards =====
-
 /**
  * Check if response is successful
  */
@@ -194,8 +186,6 @@ export function isEmptyResponse<T>(
   return response.success === true && response.data === null;
 }
 
-// ===== Zod Schemas for Validation =====
-
 export const SingleItemResponseSchema = <T extends z.ZodTypeAny>(item: T) =>
   z.object({
     success: z.literal(true),
@@ -231,8 +221,6 @@ export const ApiResponseSchema = <T extends z.ZodTypeAny>(item: T) =>
     EmptyResponseSchema,
     ErrorResponseSchema,
   ]);
-
-// ===== Request Schema Helper =====
 
 const EmptyParamsSchema = z.object({}).strict();
 const EmptyBodySchema = z.undefined();

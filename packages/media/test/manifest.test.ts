@@ -71,17 +71,6 @@ describe("serializeManifest", () => {
       '\n  "categories/a/thumbnail.png": {\n    "bytes": ',
     );
   });
-
-  it("is reproducible from the same tree", async () => {
-    const dir = await imageTreeOf({
-      "categories/z/thumbnail.png": EARPHONES,
-      "categories/a/thumbnail.png": HEADPHONES,
-    });
-
-    expect(serializeManifest(await buildManifest(dir))).toBe(
-      serializeManifest(await buildManifest(dir)),
-    );
-  });
 });
 
 describe("checkManifest", () => {

@@ -82,7 +82,6 @@ export function SignupForm({ className }: React.ComponentProps<"div">) {
           e.preventDefault();
           // Reset the form with current values to retrigger zod costume validation
           form.reset({
-            // New custom values
             name: form.getFieldValue("name"),
             email: form.getFieldValue("email"),
             password: form.getFieldValue("password"),

@@ -17,8 +17,6 @@ orderRouter.get("/", ...orderController.listOrders);
 // Get specific order
 orderRouter.get("/:orderId", ...orderController.getOrder);
 
-// * ADMIN ROUTES (restricted to admin roles)
-
 orderRouter.use(authorize("ADMIN"));
 
 // Update order status (admin only)

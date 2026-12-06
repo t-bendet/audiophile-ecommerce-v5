@@ -12,9 +12,6 @@ import { emailService } from "../services/email.service.js";
 import { orderService } from "../services/order.service.js";
 import { defineHandler, ValidatedHandler } from "../utils/define-handler.js";
 
-/**
- * Create order from cart
- */
 export const createOrder: ValidatedHandler = defineHandler(
   CreateOrderRequestSchema,
   async (req, res) => {
@@ -29,9 +26,6 @@ export const createOrder: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Get order by ID
- */
 export const getOrder: ValidatedHandler = defineHandler(
   GetOrderRequestSchema,
   async (req, res) => {
@@ -43,9 +37,6 @@ export const getOrder: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * List user's orders
- */
 export const listOrders: ValidatedHandler = defineHandler(
   ListOrdersRequestSchema,
   async (req, res) => {
@@ -57,9 +48,6 @@ export const listOrders: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * List every order in the shop (admin only)
- */
 export const listAllOrders: ValidatedHandler = defineHandler(
   AdminListOrdersRequestSchema,
   async (req, res) => {
@@ -68,9 +56,6 @@ export const listAllOrders: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Get any user's order (admin only)
- */
 export const getAnyOrder: ValidatedHandler = defineHandler(
   GetOrderRequestSchema,
   async (req, res) => {
@@ -79,9 +64,6 @@ export const getAnyOrder: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Update payment status (admin only)
- */
 export const updatePaymentStatus: ValidatedHandler = defineHandler(
   UpdatePaymentStatusRequestSchema,
   async (req, res) => {
@@ -93,9 +75,6 @@ export const updatePaymentStatus: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Update order status (admin only)
- */
 export const updateOrderStatus: ValidatedHandler = defineHandler(
   UpdateOrderStatusRequestSchema,
   async (req, res) => {

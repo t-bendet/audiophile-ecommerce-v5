@@ -19,17 +19,6 @@ import { env } from "../utils/env.js";
 import { getTokenFromRequest } from "../middlewares/auth.middleware.js";
 
 /**
- * Auth Controller handles HTTP layer only
- * Responsibilities:
- * - Request parsing and validation
- * - Response formatting
- * - Cookie and header management
- * - HTTP status codes
- *
- * Business logic is delegated to authService
- */
-
-/**
  * The attributes of the auth cookie, shared by the routes that set it and the
  * one that clears it - a browser only drops a cookie when they match.
  */
@@ -39,10 +28,6 @@ const authCookieOptions = (req: Request): CookieOptions => ({
   sameSite: "lax",
 });
 
-/**
- * Helper function to create token and send response
- * Handles cookie setting and response formatting
- */
 const createAndSendAuthCookie = (
   user: UserDTO,
   token: string,
@@ -61,10 +46,6 @@ const createAndSendAuthCookie = (
   res.status(statusCode).json(createSingleItemResponse(user));
 };
 
-/**
- * Sign up a new user
- * Parses request, delegates to service, sends response
- */
 export const signup: ValidatedHandler = defineHandler(
   AuthSignUpRequestSchema,
   async (req, res) => {
@@ -73,10 +54,6 @@ export const signup: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Log in a user
- * Validates credentials via service, sends response with token
- */
 export const login: ValidatedHandler = defineHandler(
   AuthLoginRequestSchema,
   async (req, res) => {
@@ -104,10 +81,6 @@ export const forgotPassword: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Set a new password from an emailed reset link
- * Signs the user in with a fresh cookie, as login does.
- */
 export const resetPassword: ValidatedHandler = defineHandler(
   AuthResetPasswordRequestSchema,
   async (req, res) => {
@@ -120,19 +93,11 @@ export const resetPassword: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Log out a user
- * Clears JWT cookie
- */
 export const logout = (req: Request, res: Response) => {
   res.clearCookie("jwt", authCookieOptions(req));
   res.status(200).json(createEmptyResponse());
 };
 
-/**
- * Update user password
- * Gets user ID from request(after authentication), delegates to service, sends response with new token
- */
 export const updatePassword: ValidatedHandler = defineHandler(
   AuthUpdatePasswordRequestSchema,
   async (req, res, next) => {

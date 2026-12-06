@@ -10,8 +10,6 @@ import {
 import { ImageVariantDTOSchema } from "./image.js";
 import { IdValidator } from "./shared.js";
 
-// * ===== Database Type Re-exports (Service Generics) =====
-
 export type CartCreateInput = Prisma.CartCreateInput;
 export type CartUpdateInput = Prisma.CartUpdateInput;
 export type CartWhereInput = Prisma.CartWhereInput;
@@ -19,11 +17,6 @@ export type CartSelect = Prisma.CartSelect;
 export type CartItemCreateInput = Prisma.CartItemCreateInput;
 export type CartItemUpdateInput = Prisma.CartItemUpdateInput;
 
-// * ===== DTOs =====
-
-/**
- * CartItem DTO - Simplified cart item for client
- */
 export const CartItemDTOSchema = z.object({
   id: IdValidator(),
   productId: IdValidator(),
@@ -37,9 +30,6 @@ export const CartItemDTOSchema = z.object({
 
 export type CartItemDTO = z.infer<typeof CartItemDTOSchema>;
 
-/**
- * Cart DTO - Simplified cart for client
- */
 export const CartDTOSchema = z.object({
   id: IdValidator(),
   userId: IdValidator(),
@@ -52,11 +42,6 @@ export const CartDTOSchema = z.object({
 
 export type CartDTO = z.infer<typeof CartDTOSchema>;
 
-// * ===== Input Schemas =====
-
-/**
- * Add item to cart input
- */
 export const AddToCartInputSchema = z
   .object({
     productId: IdValidator(),
@@ -66,9 +51,6 @@ export const AddToCartInputSchema = z
 
 export type AddToCartInput = z.infer<typeof AddToCartInputSchema>;
 
-/**
- * Sync cart item input - for syncing guest cart items to server
- */
 export const SyncCartItemInputSchema = z
   .object({
     productId: IdValidator(),
@@ -78,9 +60,6 @@ export const SyncCartItemInputSchema = z
 
 export type SyncCartItemInput = z.infer<typeof SyncCartItemInputSchema>;
 
-/**
- * Sync cart input - for syncing guest cart to server cart
- */
 export const SyncCartInputSchema = z
   .object({
     items: z.array(SyncCartItemInputSchema),
@@ -89,9 +68,6 @@ export const SyncCartInputSchema = z
 
 export type SyncCartInput = z.infer<typeof SyncCartInputSchema>;
 
-/**
- * Update cart item input
- */
 export const UpdateCartItemInputSchema = z
   .object({
     quantity: z.number().int().positive(),
@@ -100,45 +76,28 @@ export const UpdateCartItemInputSchema = z
 
 export type UpdateCartItemInput = z.infer<typeof UpdateCartItemInputSchema>;
 
-/**
- * Remove item from cart - only needs cartItemId in params
- */
 export const RemoveFromCartParamsSchema = z.object({
   cartItemId: IdValidator(),
 });
 
 export type RemoveFromCartParams = z.infer<typeof RemoveFromCartParamsSchema>;
 
-// * ===== Request Schemas =====
-
-/**
- * Get current user's cart
- */
 export const GetCartRequestSchema = createRequestSchema({});
 
 export type GetCartRequest = z.infer<typeof GetCartRequestSchema>;
 
-/**
- * Add to cart request
- */
 export const AddToCartRequestSchema = createRequestSchema({
   body: AddToCartInputSchema,
 });
 
 export type AddToCartRequest = z.infer<typeof AddToCartRequestSchema>;
 
-/**
- * Sync cart request - for syncing guest cart to server cart
- */
 export const SyncCartRequestSchema = createRequestSchema({
   body: SyncCartInputSchema,
 });
 
 export type SyncCartRequest = z.infer<typeof SyncCartRequestSchema>;
 
-/**
- * Update cart item request
- */
 export const UpdateCartItemRequestSchema = createRequestSchema({
   params: z.object({ cartItemId: IdValidator() }),
   body: UpdateCartItemInputSchema,
@@ -146,23 +105,15 @@ export const UpdateCartItemRequestSchema = createRequestSchema({
 
 export type UpdateCartItemRequest = z.infer<typeof UpdateCartItemRequestSchema>;
 
-/**
- * Remove from cart request
- */
 export const RemoveFromCartRequestSchema = createRequestSchema({
   params: RemoveFromCartParamsSchema,
 });
 
 export type RemoveFromCartRequest = z.infer<typeof RemoveFromCartRequestSchema>;
 
-/**
- * Clear cart request
- */
 export const ClearCartRequestSchema = createRequestSchema({});
 
 export type ClearCartRequest = z.infer<typeof ClearCartRequestSchema>;
-
-// * ===== Response Schemas =====
 
 export type GetCartResponse = SingleItemResponse<CartDTO>;
 export const GetCartResponseSchema = SingleItemResponseSchema(CartDTOSchema);

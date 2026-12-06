@@ -204,8 +204,6 @@ export class UserService extends AbstractCrudService<
     );
   }
 
-  // ===== Private Query Builders =====
-
   private buildUserWhere({
     search,
     role,

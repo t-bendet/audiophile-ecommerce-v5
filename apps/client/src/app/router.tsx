@@ -1,3 +1,4 @@
+import { getEnv } from "@/config/env";
 import {
   requireAuth,
   requireRole,
@@ -22,7 +23,6 @@ import {
   Navigate,
   RouterProvider,
 } from "react-router";
-// import { ProtectedRoute } from "@/lib/auth";
 
 type RouteModule = {
   default: ComponentType;
@@ -262,22 +262,15 @@ const createAppRouter = (queryClient: QueryClient) =>
     },
   ]);
 
-// Created on first render: StrictMode re-runs useMemo, and loaders need <InitializeEnv /> first.
+// StrictMode can render twice. Only one router should subscribe to navigation.
 let router: ReturnType<typeof createAppRouter> | undefined;
 import.meta.hot?.dispose(() => router?.dispose());
 
 export const AppRouter = () => {
   const queryClient = useQueryClient();
 
+  getEnv();
   router ??= createAppRouter(queryClient);
 
   return <RouterProvider router={router} />;
 };
-
-// const onError: ClientOnErrorFunction = (
-//   error,
-//   { location, params, unstable_pattern, errorInfo },
-// ) => {
-//   // make sure to still log the error so you can see it
-//   console.log({ location, params, unstable_pattern, errorInfo, error });
-// };

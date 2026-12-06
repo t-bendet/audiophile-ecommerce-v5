@@ -76,8 +76,6 @@ export const getFeaturedProduct: ValidatedHandler = defineHandler(
   },
 );
 
-// * ADMIN CONTROLLERS
-
 export const createProduct: ValidatedHandler = defineHandler(
   ProductCreateRequestSchema,
   async (req, res) => {

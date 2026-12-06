@@ -1,5 +1,3 @@
-// ===== Standard Error Codes =====
-
 /**
  * Standard application error codes
  * Use these for consistent error handling across the API

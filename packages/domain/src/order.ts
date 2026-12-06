@@ -17,8 +17,6 @@ import {
 import { ImageVariantDTOSchema } from "./image.js";
 import { IdValidator } from "./shared.js";
 
-// * ===== Database Type Re-exports (Service Generics) =====
-
 export type OrderItem = PrismaOrderItem;
 
 // Every order query loads its items with these product fields, and `Order` is
@@ -50,8 +48,6 @@ export type AdminOrder = Prisma.OrderGetPayload<{
   include: typeof ADMIN_ORDER_INCLUDE;
 }>;
 
-// * ===== Re-export enums and types =====
-
 const ORDER_STATUS = {
   PENDING: "PENDING",
   PROCESSING: "PROCESSING",
@@ -73,8 +69,6 @@ type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
 export { ORDER_STATUS, PAYMENT_STATUS };
 export type { BillingAddress, ShippingAddress, OrderStatus, PaymentStatus };
 
-// * ===== Payment Methods =====
-
 /** The methods the checkout offers; an admin marks payment by hand. */
 export const PAYMENT_METHODS = ["e-Money", "Cash on Delivery"] as const;
 
@@ -83,8 +77,6 @@ export const paymentInstructions = (paymentMethod: string): string =>
   paymentMethod === "Cash on Delivery"
     ? "You pay in cash when your order is delivered."
     : `Payment by ${paymentMethod} is taken when your order is dispatched.`;
-
-// * ===== Status Transitions =====
 
 /**
  * The order status moves an admin may make from each status. Cancelled is
@@ -122,8 +114,6 @@ export const canTransitionPaymentStatus = (
   to: PaymentStatus,
 ): boolean =>
   (PAYMENT_STATUS_TRANSITIONS[from] as readonly PaymentStatus[]).includes(to);
-
-// * ===== Common Schemas =====
 
 export const OrderStatusSchema = z.enum([
   "PENDING",
@@ -164,11 +154,6 @@ export const BillingAddressSchema = z
   })
   .strict();
 
-// * ===== DTOs =====
-
-/**
- * OrderItem DTO - Simplified order item for client
- */
 export const OrderItemDTOSchema = z.object({
   id: IdValidator(),
   productId: IdValidator(),
@@ -182,9 +167,6 @@ export const OrderItemDTOSchema = z.object({
 
 export type OrderItemDTO = z.infer<typeof OrderItemDTOSchema>;
 
-/**
- * Order DTO - Simplified order for client
- */
 export const OrderEventDTOSchema = z.object({
   status: OrderStatusSchema,
   at: z.coerce.date(),
@@ -215,9 +197,6 @@ export const OrderDTOSchema = z.object({
 
 export type OrderDTO = z.infer<typeof OrderDTOSchema>;
 
-/**
- * The customer who placed an order, as the admin sees it
- */
 export const OrderCustomerDTOSchema = z.object({
   id: IdValidator("User"),
   name: z.string(),
@@ -226,20 +205,12 @@ export const OrderCustomerDTOSchema = z.object({
 
 export type OrderCustomerDTO = z.infer<typeof OrderCustomerDTOSchema>;
 
-/**
- * Admin order DTO - the shopper's order plus its customer
- */
 export const AdminOrderDTOSchema = OrderDTOSchema.extend({
   customer: OrderCustomerDTOSchema,
 });
 
 export type AdminOrderDTO = z.infer<typeof AdminOrderDTOSchema>;
 
-// * ===== Input Schemas =====
-
-/**
- * Create order input
- */
 export const CreateOrderInputSchema = z
   .object({
     shippingAddress: ShippingAddressSchema,
@@ -250,9 +221,6 @@ export const CreateOrderInputSchema = z
 
 export type CreateOrderInput = z.infer<typeof CreateOrderInputSchema>;
 
-/**
- * Update order status input (admin only)
- */
 export const UpdateOrderStatusInputSchema = z
   .object({
     status: OrderStatusSchema,
@@ -273,9 +241,6 @@ export type UpdateOrderStatusInput = z.infer<
   typeof UpdateOrderStatusInputSchema
 >;
 
-/**
- * Update payment status input (admin only)
- */
 export const UpdatePaymentStatusInputSchema = z
   .object({
     paymentStatus: PaymentStatusSchema,
@@ -312,29 +277,18 @@ export const AdminOrderQueryParamsSchema = OrderQueryParamsSchema.extend({
 
 export type AdminOrderQueryParams = z.infer<typeof AdminOrderQueryParamsSchema>;
 
-// * ===== Request Schemas =====
-
-/**
- * Create order request
- */
 export const CreateOrderRequestSchema = createRequestSchema({
   body: CreateOrderInputSchema,
 });
 
 export type CreateOrderRequest = z.infer<typeof CreateOrderRequestSchema>;
 
-/**
- * Get order by ID request
- */
 export const GetOrderRequestSchema = createRequestSchema({
   params: z.object({ orderId: IdValidator("Order") }).strict(),
 });
 
 export type GetOrderRequest = z.infer<typeof GetOrderRequestSchema>;
 
-/**
- * List orders request
- */
 export const ListOrdersRequestSchema = createRequestSchema({
   query: OrderQueryParamsSchema,
 });
@@ -352,9 +306,6 @@ export type AdminListOrdersRequest = z.infer<
   typeof AdminListOrdersRequestSchema
 >;
 
-/**
- * Update order status request (admin only)
- */
 export const UpdateOrderStatusRequestSchema = createRequestSchema({
   params: z.object({ orderId: IdValidator("Order") }).strict(),
   body: UpdateOrderStatusInputSchema,
@@ -364,9 +315,6 @@ export type UpdateOrderStatusRequest = z.infer<
   typeof UpdateOrderStatusRequestSchema
 >;
 
-/**
- * Update payment status request (admin only)
- */
 export const UpdatePaymentStatusRequestSchema = createRequestSchema({
   params: z.object({ orderId: IdValidator("Order") }).strict(),
   body: UpdatePaymentStatusInputSchema,
@@ -375,8 +323,6 @@ export const UpdatePaymentStatusRequestSchema = createRequestSchema({
 export type UpdatePaymentStatusRequest = z.infer<
   typeof UpdatePaymentStatusRequestSchema
 >;
-
-// * ===== Response Schemas =====
 
 export type CreateOrderResponse = SingleItemResponse<OrderDTO>;
 export const CreateOrderResponseSchema =

@@ -13,8 +13,6 @@ import {
 } from "./shared.js";
 import { UserDTO, UserDTOSchema } from "./user.js";
 
-// * ===== RequestSchemas =====
-
 export const AuthSignUpRequestSchema = z.object({
   body: z
     .object({
@@ -96,15 +94,11 @@ export type AuthResetPasswordRequest = z.infer<
   typeof AuthResetPasswordRequestSchema.shape.body
 >;
 
-// * ===== Password reset =====
-
 /** How long a password reset link works after it is sent. */
 export const PASSWORD_RESET_EXPIRY_MS = 60 * 60 * 1000;
 
 /** `PASSWORD_RESET_EXPIRY_MS` in the words the email and the forgot page print. */
 export const PASSWORD_RESET_EXPIRY_LABEL = "one hour";
-
-// * =====   Response Schemas & Types ( For Frontend)=====
 
 export const AuthResponseSchema = SingleItemResponseSchema(UserDTOSchema);
 

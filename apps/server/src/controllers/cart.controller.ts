@@ -11,9 +11,6 @@ import {
 import { cartService } from "../services/cart.service.js";
 import { defineHandler, ValidatedHandler } from "../utils/define-handler.js";
 
-/**
- * Get current user's cart
- */
 export const getCart: ValidatedHandler = defineHandler(
   GetCartRequestSchema,
   async (req, res) => {
@@ -23,9 +20,6 @@ export const getCart: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Add item to cart
- */
 export const addToCart: ValidatedHandler = defineHandler(
   AddToCartRequestSchema,
   async (req, res) => {
@@ -37,9 +31,6 @@ export const addToCart: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Sync guest cart with server cart
- */
 export const syncCart: ValidatedHandler = defineHandler(
   SyncCartRequestSchema,
   async (req, res) => {
@@ -51,9 +42,6 @@ export const syncCart: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Update cart item quantity
- */
 export const updateCartItem: ValidatedHandler = defineHandler(
   UpdateCartItemRequestSchema,
   async (req, res) => {
@@ -66,9 +54,6 @@ export const updateCartItem: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Remove item from cart
- */
 export const removeFromCart: ValidatedHandler = defineHandler(
   RemoveFromCartRequestSchema,
   async (req, res) => {
@@ -80,9 +65,6 @@ export const removeFromCart: ValidatedHandler = defineHandler(
   },
 );
 
-/**
- * Clear all items from cart
- */
 export const clearCart: ValidatedHandler = defineHandler(
   ClearCartRequestSchema,
   async (req, res) => {
