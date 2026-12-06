@@ -19,8 +19,6 @@ import {
 import { queryOptions } from "@tanstack/react-query";
 import productKeys from "./product-keys";
 
-// ** GetProducts
-
 type TProductFilters = Partial<Record<keyof ProductQueryParams, string>>;
 
 type TGetProducts = TBaseHandler<
@@ -37,12 +35,7 @@ const getAllProducts: TGetProducts = async ({ filters, signal }) => {
       signal,
     },
   );
-  const result = ProductGetAllResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ProductGetAllResponseSchema.parse(response.data);
 };
 
 export const getAllProductsQueryOptions = (filters?: TProductFilters) =>
@@ -51,8 +44,6 @@ export const getAllProductsQueryOptions = (filters?: TProductFilters) =>
     queryFn: ({ signal }: TBaseRequestParams) =>
       getAllProducts({ filters, signal }),
   });
-
-// ** GetRelatedProducts
 
 type TGetRelatedProducts = TBaseHandler<
   ProductGetRelatedResponse,
@@ -64,12 +55,7 @@ const getRelatedProducts: TGetRelatedProducts = async ({ id, signal }) => {
   const response = await api.get(`/products/related-products/${id}`, {
     signal,
   });
-  const result = ProductGetRelatedResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ProductGetRelatedResponseSchema.parse(response.data);
 };
 
 export const getRelatedProductsQueryOptions = (id: string) =>
@@ -78,8 +64,6 @@ export const getRelatedProductsQueryOptions = (id: string) =>
     queryFn: ({ signal }: TBaseRequestParams) =>
       getRelatedProducts({ id, signal }),
   });
-
-// ** GetProductsByCategory
 
 type TGetProductsByCategory = TBaseHandler<
   ProductGetByCategoryResponse,
@@ -94,12 +78,7 @@ const getProductsByCategory: TGetProductsByCategory = async ({
   const response = await api.get(`/categories/${category}/products`, {
     signal,
   });
-  const result = ProductGetByCategoryResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ProductGetByCategoryResponseSchema.parse(response.data);
 };
 
 export const getProductsByCategoryQueryOptions = (category: NAME) =>
@@ -109,19 +88,12 @@ export const getProductsByCategoryQueryOptions = (category: NAME) =>
       getProductsByCategory({ category, signal }),
   });
 
-// ** GetShowCaseProducts
-
 type TGetShowCaseProducts = TBaseHandler<ProductGetShowCaseResponse>;
 
 const getShowCaseProducts: TGetShowCaseProducts = async ({ signal }) => {
   const api = getApi();
   const response = await api.get("/products/show-case", { signal });
-  const result = ProductGetShowCaseResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return ProductGetShowCaseResponseSchema.parse(response.data);
 };
 export const getShowCaseProductsQueryOptions = () =>
   queryOptions({

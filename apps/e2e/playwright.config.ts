@@ -1,13 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
+import { E2E_DATABASE_URL } from "./database.js";
 import { STORAGE_STATE } from "./tests/fixtures.js";
 
 const SERVER_PORT = 8001;
 const PREVIEW_PORT = 4173;
 const SERVER_ORIGIN = `http://localhost:${SERVER_PORT}`;
 const PREVIEW_ORIGIN = `http://localhost:${PREVIEW_PORT}`;
-
-const E2E_DATABASE_URL =
-  "mongodb://localhost:27017/audiophile-e2e?replicaSet=rs0&directConnection=true";
 
 // Specs under here run on a phone profile only, and every other spec on the
 // desktop one only, so a spec opts in by where it lives.

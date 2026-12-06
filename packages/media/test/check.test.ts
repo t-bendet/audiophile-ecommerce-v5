@@ -22,15 +22,6 @@ describe("the real assets tree", () => {
 
     expect(describeMediaCheck(result)).toBe("");
   });
-
-  it("states a size for every key it asks for", () => {
-    const references = seedImageReferences();
-
-    expect(references.length).toBeGreaterThan(0);
-    expect(seedReferencedKeys()).toEqual([
-      ...new Set(references.map(({ key }) => key)),
-    ]);
-  });
 });
 
 describe("checkMedia", () => {
@@ -198,7 +189,6 @@ describe("auditAssets", () => {
     const { dir, manifestFile } = await auditable({ [key]: EARPHONES });
 
     const { report } = await auditAssets({
-      referencedKeys: [key],
       references: [{ key, ...pixels }],
       dir,
       manifestFile,
@@ -216,8 +206,10 @@ describe("auditAssets", () => {
     );
 
     const { report } = await auditAssets({
-      referencedKeys: [key, added],
-      references: [],
+      references: [
+        { key, ...pixels },
+        { key: added, ...pixels },
+      ],
       dir,
       manifestFile,
     });
@@ -229,8 +221,10 @@ describe("auditAssets", () => {
     const { dir, manifestFile } = await auditable({ [key]: EARPHONES });
 
     const { report } = await auditAssets({
-      referencedKeys: [key, "categories/speakers/thumbnail.png"],
-      references: [],
+      references: [
+        { key, ...pixels },
+        { key: "categories/speakers/thumbnail.png", ...pixels },
+      ],
       dir,
       manifestFile,
     });
@@ -242,7 +236,6 @@ describe("auditAssets", () => {
     const { dir, manifestFile } = await auditable({ [key]: EARPHONES });
 
     const { report } = await auditAssets({
-      referencedKeys: [],
       references: [],
       dir,
       manifestFile,
@@ -255,7 +248,6 @@ describe("auditAssets", () => {
     const { dir, manifestFile } = await auditable({ [key]: EARPHONES });
 
     const { report } = await auditAssets({
-      referencedKeys: [key],
       references: [{ key, width: 438, height: 999 }],
       dir,
       manifestFile,

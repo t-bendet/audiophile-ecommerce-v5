@@ -25,7 +25,6 @@ export function CartItem({
 }: CartItemProps) {
   return (
     <div className="flex items-center gap-6 py-4 text-neutral-900">
-      {/* Product Image */}
       <img
         src={item.productImage.src}
         alt={item.cartLabel}
@@ -34,7 +33,6 @@ export function CartItem({
         height={item.productImage.height}
       />
 
-      {/* Product Details */}
       <div className="flex h-full flex-1 flex-col gap-1">
         <h3 className="text-sm font-bold uppercase">{item.cartLabel}</h3>
         <p className="text-sm text-neutral-500">
@@ -42,7 +40,6 @@ export function CartItem({
         </p>
       </div>
 
-      {/* Quantity Controls */}
       {withActions ? (
         <div className="flex items-center gap-2">
           <QuantitySelector
@@ -52,7 +49,6 @@ export function CartItem({
             }
             disabled={isUpdating}
           />
-          {/* Remove Button */}
           <Button
             variant="outline"
             size="sm"

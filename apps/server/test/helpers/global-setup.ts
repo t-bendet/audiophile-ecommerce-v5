@@ -1,16 +1,26 @@
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import yaml from "js-yaml";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import type { TestProject } from "vitest/node";
 import { workerDatabaseUrl } from "./worker-database-url.js";
 
 const run = promisify(execFile);
 
-// Same version as the image in `docker-compose.yml` (docs/adr/0004); the binary
-// is downloaded once at install time and cached globally after that.
-// `.github/workflows/ci.yml` parses this line for its binary cache key.
-const MONGODB_VERSION = "8.2.12";
+function mongodbVersion(): string {
+  const compose = yaml.load(
+    readFileSync(
+      new URL("../../../../docker-compose.yml", import.meta.url),
+      "utf8",
+    ),
+  ) as { services: { mongodb: { image: string } } };
+  const image = compose.services.mongodb.image;
+  const match = /^mongo:(\d+\.\d+\.\d+)$/.exec(image);
+  if (!match) throw new Error(`Expected a pinned MongoDB image, got ${image}`);
+  return match[1];
+}
 
 declare module "vitest" {
   interface ProvidedContext {
@@ -22,7 +32,7 @@ declare module "vitest" {
 // be a replica set even though a single node is all the suite needs.
 const startDatabase = () =>
   MongoMemoryReplSet.create({
-    binary: { version: MONGODB_VERSION },
+    binary: { version: mongodbVersion() },
     replSet: { count: 1, storageEngine: "wiredTiger" },
   });
 

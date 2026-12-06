@@ -16,8 +16,6 @@ import {
   UserNameValidator,
 } from "./shared.js";
 
-// * ===== Database Type Re-exports (Service Generics )=====
-
 export type User = PrismaUser;
 export type UserCreateInput = Prisma.UserCreateInput;
 export type UserUpdateInput = Prisma.UserUpdateInput;
@@ -26,27 +24,16 @@ export type UserWhereInput = Prisma.UserWhereInput;
 export type UserSelect = Prisma.UserSelect;
 export type UserScalarFieldEnum = Prisma.UserScalarFieldEnum;
 
-// *  ===== Entity Specific Types =====
-
 export const ROLE = ["ADMIN", "USER"] as const;
 export type ROLE = (typeof ROLE)[number];
-
-// * =====  Common Schemas =====
 
 export type UserPublicInfo = Omit<User, "password" | "passwordConfirm">;
 
 export const ACCOUNT_DEACTIVATED_MESSAGE = "This account has been deactivated.";
 
-// * ===== RequestSchemas =====
-
-// User Schemas
-
-// GET - Get single user by ID
 export const UserGetMeRequestSchema = createRequestSchema({
   params: z.object({}).strict(),
 });
-
-// PATCH - Update Me
 
 export const UserUpdateMeRequestSchema = createRequestSchema({
   params: z.object({}).strict(),
@@ -58,15 +45,10 @@ export const UserUpdateMeRequestSchema = createRequestSchema({
     .strict() satisfies z.ZodType<UserSelfUpdateInput>,
 });
 
-// DELETE - Delete Me
 export const UserDeleteMeRequestSchema = createRequestSchema({
   params: z.object({}).strict(),
   body: z.object({ password: PasswordValidator() }).strict(),
 });
-
-// Admin Schemas
-
-// LIST - Get all Users (pagination + filtering) - admin only
 
 export type UserQueryParams = ExtendedQueryParams<{
   search?: string;
@@ -101,7 +83,6 @@ export const UserGetAllRequestSchema = createRequestSchema({
   query: UserQueryParamsSchema,
 });
 
-// CREATE - Create new user - admin only
 export const UserCreateRequestSchema = createRequestSchema({
   body: z
     .object({
@@ -121,12 +102,10 @@ export const UserCreateRequestSchema = createRequestSchema({
     }) satisfies z.Schema<UserCreateInput>,
 });
 
-// GET - Get single user by ID - admin only
 export const UserGetByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("User") }).strict(),
 });
 
-// UPDATE - Update existing user  admin only
 export const UserUpdateByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("User") }).strict(),
   body: z
@@ -139,8 +118,6 @@ export const UserUpdateByIdRequestSchema = createRequestSchema({
     })
     .strict() satisfies z.ZodType<UserUpdateInput>,
 });
-
-// * =====  DTO Schemas ( base and others if needed)=====
 
 export const UserDTOSchema = z
   .object({
@@ -155,17 +132,11 @@ export const UserDTOSchema = z
   })
   .strict();
 
-// * =====  DTO Types (if needed)=====
-
 export type UserDTO = z.infer<typeof UserDTOSchema>;
 
-// * =====   Response Schemas & Types ( For Frontend)=====
-
-// List response (array + pagination)
 export const UserGetAllResponseSchema = ListResponseSchema(UserDTOSchema);
 export type UserGetAllResponse = ListResponse<UserDTO>;
 
-// GetMe response (single DTO)
 export const UserDTOResponseSchema = SingleItemResponseSchema(UserDTOSchema);
 export type UserDTOResponse = SingleItemResponse<UserDTO>;
 

@@ -1,5 +1,3 @@
-// ** Get All Categories
-
 import { getApi } from "@/lib/api-client";
 import { TBaseHandler, TBaseRequestParams } from "@/types/api";
 import {
@@ -13,12 +11,7 @@ type TGetAllCategories = TBaseHandler<CategoryGetAllResponse>;
 const getAllCategories: TGetAllCategories = async ({ signal }) => {
   const api = getApi();
   const response = await api.get("/categories", { signal });
-  const result = CategoryGetAllResponseSchema.safeParse(response.data);
-  if (result.success) {
-    return result.data;
-  } else {
-    throw result.error;
-  }
+  return CategoryGetAllResponseSchema.parse(response.data);
 };
 
 export const getCategoriesQueryOptions = () =>

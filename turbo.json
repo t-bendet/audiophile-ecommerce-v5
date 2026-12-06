@@ -88,6 +88,12 @@
       "outputs": [],
       "env": ["TEST_DATABASE_URL"]
     },
+    "server#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docker-compose.yml"],
+      "outputs": [],
+      "env": ["TEST_DATABASE_URL"]
+    },
     "e2e": {
       "dependsOn": ["server#build", "client#build"],
       "cache": false,

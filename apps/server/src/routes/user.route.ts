@@ -4,8 +4,6 @@ import { authenticate, authorize } from "../middlewares/auth.middleware.js";
 
 const userRouter: express.Router = express.Router();
 
-// * USER ROUTES (protected)
-
 userRouter.use(authenticate);
 
 userRouter.get("/me", ...userController.getMe);
@@ -13,8 +11,6 @@ userRouter.get("/me", ...userController.getMe);
 userRouter.patch("/updateMe", ...userController.updateMe);
 
 userRouter.delete("/deleteMe", ...userController.deleteMe);
-
-// * ADMIN ROUTES (restricted to admin roles)
 
 userRouter.use(authorize("ADMIN"));
 

@@ -46,4 +46,6 @@ Every `*DTO` member is required and the schema is `.strict()`, so a list answers
 
 Use the package's existing schema/type pairs as examples rather than introducing parallel definitions in client and server. Run the domain tests and type-check affected consumers when a shared contract changes; see [verification](verification.md).
 
+Homepage slot keys and required product images are shared through `CONFIG_SLOTS` and `SLOT_IMAGE` in the config domain. The admin client and server use that contract.
+
 The self-user response adds `soleActiveAdmin` to the shared user DTO; self-deactivation accepts a password body.

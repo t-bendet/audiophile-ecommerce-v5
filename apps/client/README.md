@@ -11,11 +11,10 @@ keys. [`get-product.ts`](src/features/products/api/get-product.ts) is the mainta
 example: a factory supplies the key and query function, the function passes the query's
 abort signal to Axios, and the response is parsed with its `@repo/domain` schema.
 
-All HTTP requests use [`getApi()`](src/lib/api-client.ts). It synchronously returns the
-lazy Axios instance after environment initialization, sets JSON accept headers and
-credentials, and rejects errors unchanged. The interceptor neither normalizes errors nor
-shows notifications. API consumers parse the response envelope rather than assuming
-Axios has unwrapped `response.data` for them.
+All HTTP requests use [`getApi()`](src/lib/api-client.ts). It lazily creates an Axios instance
+with the validated API URL, JSON accept headers and credentials enabled. The router checks
+the same cached configuration at startup so configuration errors reach the application boundary.
+Axios rejects errors unchanged. API consumers parse the envelope in `response.data`.
 
 [`AppProvider`](src/app/provider.tsx) owns the shared `QueryClient`.
 [`queryConfig`](src/lib/react-query.ts) sets a one-minute stale time, disables window-focus

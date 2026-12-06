@@ -42,11 +42,7 @@ export class CartService extends AbstractCrudService<
   CartUpdateInput,
   CartDTO
 > {
-  /**
-   * Transform Cart entity to CartDTO
-   */
   protected toDTO(entity: CartWithProducts): CartDTO {
-    // Calculate cart items with product details and subtotals
     const items: CartItemDTO[] = (entity.items || []).map((item) => ({
       id: item.id,
       productId: item.productId,
@@ -58,7 +54,6 @@ export class CartService extends AbstractCrudService<
       subtotal: item.product.price * item.quantity,
     }));
 
-    // Calculate totals
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
     const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
 
@@ -73,9 +68,6 @@ export class CartService extends AbstractCrudService<
     };
   }
 
-  /**
-   * Get or create cart for a user
-   */
   async getOrCreateCart(userId: string): Promise<CartDTO> {
     const cart = await this.retryOnDuplicate(() =>
       prisma.cart.upsert({
@@ -112,15 +104,11 @@ export class CartService extends AbstractCrudService<
     }
   }
 
-  /**
-   * Add item to cart or update quantity if already exists
-   */
   async addToCart(
     userId: string,
     productId: string,
     quantity: number,
   ): Promise<CartDTO> {
-    // Verify product exists
     const product = await prisma.product.findUnique({
       where: { id: productId },
       select: { id: true },
@@ -136,7 +124,6 @@ export class CartService extends AbstractCrudService<
       this.incrementCartItem(cartId, productId, quantity),
     );
 
-    // Return updated cart
     return this.getOrCreateCart(userId);
   }
 
@@ -154,20 +141,13 @@ export class CartService extends AbstractCrudService<
     });
   }
 
-  /**
-   * Sync guest cart items with server cart
-   * Merges items from guest cart into the user's server-side cart
-   * If an item already exists, updates quantity to be the sum of both
-   */
   async syncCart(userId: string, input: SyncCartInput): Promise<CartDTO> {
     if (!input.items || input.items.length === 0) {
-      // No items to sync, just return current cart
       return this.getOrCreateCart(userId);
     }
 
     const cartId = await this.ensureCartId(userId);
 
-    // Verify all products exist in a single batch query
     const productIds = input.items.map((item) => item.productId);
     const products = await prisma.product.findMany({
       where: { id: { in: productIds } },
@@ -188,13 +168,9 @@ export class CartService extends AbstractCrudService<
       ),
     );
 
-    // Return updated cart
     return this.getOrCreateCart(userId);
   }
 
-  /**
-   * Update cart item quantity
-   */
   async updateCartItem(
     userId: string,
     cartItemId: string,
@@ -207,7 +183,6 @@ export class CartService extends AbstractCrudService<
       );
     }
 
-    // Find cart item and verify ownership
     const cartItem = await prisma.cartItem.findUnique({
       where: { id: cartItemId },
       include: { cart: true },
@@ -221,21 +196,15 @@ export class CartService extends AbstractCrudService<
       throw new AppError("Forbidden", ErrorCode.FORBIDDEN);
     }
 
-    // Update quantity
     await prisma.cartItem.update({
       where: { id: cartItemId },
       data: { quantity },
     });
 
-    // Return updated cart
     return this.getOrCreateCart(userId);
   }
 
-  /**
-   * Remove item from cart
-   */
   async removeFromCart(userId: string, cartItemId: string): Promise<CartDTO> {
-    // Find cart item and verify ownership
     const cartItem = await prisma.cartItem.findUnique({
       where: { id: cartItemId },
       include: { cart: true },
@@ -249,18 +218,13 @@ export class CartService extends AbstractCrudService<
       throw new AppError("Forbidden", ErrorCode.FORBIDDEN);
     }
 
-    // Delete cart item
     await prisma.cartItem.delete({
       where: { id: cartItemId },
     });
 
-    // Return updated cart
     return this.getOrCreateCart(userId);
   }
 
-  /**
-   * Clear all items from cart
-   */
   async clearCart(userId: string): Promise<void> {
     const cart = await prisma.cart.findUnique({
       where: { userId },
@@ -271,13 +235,10 @@ export class CartService extends AbstractCrudService<
       return; // No cart to clear
     }
 
-    // Delete all cart items
     await prisma.cartItem.deleteMany({
       where: { cartId: cart.id },
     });
   }
-
-  // ===== Abstract Method Implementations =====
 
   protected async persistFindMany(params: {
     page?: number;

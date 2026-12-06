@@ -1,6 +1,6 @@
 import { auditAssets } from "../audit.js";
 import { buildManifest, writeManifest } from "../manifest.js";
-import { seedImageReferences, seedReferencedKeys } from "../seed-references.js";
+import { seedImageReferences } from "../seed-references.js";
 
 /**
  * `media:check` — the assets tree against the seed references and the
@@ -18,10 +18,8 @@ const main = async () => {
     return;
   }
 
-  const referencedKeys = seedReferencedKeys();
   const references = seedImageReferences();
   const { manifest, report } = await auditAssets({
-    referencedKeys,
     references,
   });
 

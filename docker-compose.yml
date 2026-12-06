@@ -4,7 +4,7 @@ volumes:
 
 services:
   mongodb:
-    # Same version as `MONGODB_VERSION` in the server test setup; why 8.2: docs/adr/0004.
+    # The route tests use this image tag for their in-memory binary (ADR 0004).
     image: mongo:8.2.12
     container_name: audiophile_mongodb
     restart: unless-stopped

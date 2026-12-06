@@ -20,8 +20,6 @@ import {
 } from "./image.js";
 import { IdValidator } from "./shared.js";
 
-// * ===== Database Type Re-exports (Service Generics )=====
-
 export type Category = PrismaCategory;
 export type CategoryCreateInput = Prisma.CategoryCreateInput;
 export type CategoryUpdateInput = Prisma.CategoryUpdateInput;
@@ -29,16 +27,12 @@ export type CategoryWhereInput = Prisma.CategoryWhereInput;
 export type CategorySelect = Prisma.CategorySelect;
 export type CategoryScalarFieldEnum = Prisma.CategoryScalarFieldEnum;
 
-// *  ===== Entity Specific Types =====
 // Decouple enum values from Prisma runtime for browser bundles
 export const NAME = ["Headphones", "Earphones", "Speakers"] as const;
 export type NAME = (typeof NAME)[number];
 export type CategoryProductsCreateManyInput =
   Prisma.ProductCreateManyCategoryInputEnvelope["data"];
 
-// * ===== RequestSchemas =====
-
-// LIST - Get all categories (pagination + filtering)
 export type CategoryQueryParams = ExtendedQueryParams<{ name?: NAME }>;
 
 export const CATEGORY_QUERY_FIELDS = [
@@ -59,12 +53,10 @@ export const CategoryGetAllRequestSchema = createRequestSchema({
   query: CategoryQueryParamsSchema,
 });
 
-// GET - Get single category by ID
 export const CategoryGetByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("Category") }).strict(),
 });
 
-// CREATE - Create new category without products (products can be added later)
 export const CategoryCreateRequestSchema = createRequestSchema({
   body: z.object({
     name: z.enum(NAME),
@@ -72,7 +64,6 @@ export const CategoryCreateRequestSchema = createRequestSchema({
   }) satisfies z.ZodType<CategoryCreateInput>,
 });
 
-// UPDATE - Update existing category (partial)
 export const CategoryUpdateByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("Category") }).strict(),
   body: z
@@ -83,12 +74,9 @@ export const CategoryUpdateByIdRequestSchema = createRequestSchema({
     .strict() satisfies z.ZodType<CategoryUpdateInput>,
 });
 
-// DELETE - Delete category by ID
 export const CategoryDeleteByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("Category") }).strict(),
 });
-
-// * =====  DTO Schemas ( base and others if needed)=====
 
 // The entity with its stored image resolved to a URL; nothing else moves.
 type ResolvedCategory = Omit<Category, "thumbnail"> & {
@@ -103,32 +91,23 @@ export const CategoryDTOSchema = z.object({
   thumbnail: SingleImageDTOSchema,
 }) satisfies z.ZodType<ResolvedCategory>;
 
-// * =====  DTO Types (if needed)=====
-
 export type CategoryDTO = z.infer<typeof CategoryDTOSchema>;
 
-// * =====   Response Schemas & Types ( For Frontend)=====
-
-// List response (array + pagination)
 export const CategoryGetAllResponseSchema =
   ListResponseSchema(CategoryDTOSchema);
 export type CategoryGetAllResponse = ListResponse<CategoryDTO>;
 
-// Detail/Get response (single DTO)
 export const CategoryGetByIdResponseSchema =
   SingleItemResponseSchema(CategoryDTOSchema);
 export type CategoryGetByIdResponse = SingleItemResponse<CategoryDTO>;
 
-// Create response (single DTO)
 export const CategoryCreateResponseSchema =
   SingleItemResponseSchema(CategoryDTOSchema);
 export type CategoryCreateResponse = SingleItemResponse<CategoryDTO>;
 
-// Update response (single DTO)
 export const CategoryUpdateByIdResponseSchema =
   SingleItemResponseSchema(CategoryDTOSchema);
 export type CategoryUpdateByIdResponse = SingleItemResponse<CategoryDTO>;
 
-// Delete response (no content)
 export const CategoryDeleteByIdResponseSchema = EmptyResponseSchema;
 export type CategoryDeleteByIdResponse = EmptyResponse;

@@ -17,8 +17,6 @@ productRouter.get("/:id", ...productController.getProductById);
 
 productRouter.get("/slug/:slug", ...productController.getProductBySlug);
 
-// * ADMIN ROUTES (restricted to admin roles)
-
 productRouter.use(authenticate, authorize("ADMIN"));
 
 productRouter.post("/", ...productController.createProduct);

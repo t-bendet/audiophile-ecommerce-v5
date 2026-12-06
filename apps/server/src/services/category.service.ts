@@ -77,8 +77,6 @@ export class CategoryService extends AbstractCrudService<
     );
   }
 
-  // ===== Private Query Builders =====
-
   private buildCategoryWhere(name?: NAME) {
     return name ? { name } : {};
   }

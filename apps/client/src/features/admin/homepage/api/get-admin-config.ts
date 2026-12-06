@@ -19,16 +19,12 @@ export const configKeys = {
   detail: () => [...configKeys.all, "detail"] as const,
 };
 
-// ** GetConfig
-
 type TGetConfig = TBaseHandler<ConfigGetByIdResponse>;
 
 const getConfig: TGetConfig = async ({ signal }) => {
   const api = getApi();
   const response = await api.get("/config", { signal });
-  const result = ConfigGetByIdResponseSchema.safeParse(response.data);
-  if (result.success) return result.data;
-  throw result.error;
+  return ConfigGetByIdResponseSchema.parse(response.data);
 };
 
 /** The one site config: the four homepage slots and their product ids. */
@@ -38,17 +34,13 @@ export const configQueryOptions = () =>
     queryFn: ({ signal }: TBaseRequestParams) => getConfig({ signal }),
   });
 
-// ** UpdateConfig
-
 const updateConfig = async (
   configId: string,
   slots: SlotIds,
 ): Promise<ConfigUpdateByIdResponse> => {
   const api = getApi();
   const response = await api.patch(`/config/${configId}`, slots);
-  const result = ConfigUpdateByIdResponseSchema.safeParse(response.data);
-  if (result.success) return result.data;
-  throw result.error;
+  return ConfigUpdateByIdResponseSchema.parse(response.data);
 };
 
 /**

@@ -13,9 +13,7 @@ const updateProduct = async (
 ): Promise<ProductUpdateResponse> => {
   const api = getApi();
   const response = await api.patch(`/products/${productId}`, body);
-  const result = ProductUpdateResponseSchema.safeParse(response.data);
-  if (result.success) return result.data;
-  throw result.error;
+  return ProductUpdateResponseSchema.parse(response.data);
 };
 
 /**

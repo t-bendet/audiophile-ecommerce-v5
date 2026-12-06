@@ -1088,6 +1088,15 @@ export const speakersProductData: ProductCreateWithoutCategoryInput[] = [
   },
 ];
 
+export const CATALOGUE: readonly (readonly [
+  CategoryName,
+  ProductCreateWithoutCategoryInput[],
+])[] = [
+  ["Headphones", headphonesProductData],
+  ["Earphones", earphonesProductData],
+  ["Speakers", speakersProductData],
+];
+
 const seedProductsData = async (
   productsData: ProductCreateWithoutCategoryInput[],
   createdCategoriesMap: Record<CategoryName, string>,
@@ -1126,28 +1135,11 @@ const seedProducts = async (createdCategories: ReadOutput[]) => {
     {} as Record<CategoryName, string>,
   );
 
-  const createdHeadphones = await seedProductsData(
-    headphonesProductData,
-    createdCategoriesMap,
-    "Headphones",
-  );
-
-  const createdEarphones = await seedProductsData(
-    earphonesProductData,
-    createdCategoriesMap,
-    "Earphones",
-  );
-  const createdSpeakers = await seedProductsData(
-    speakersProductData,
-    createdCategoriesMap,
-    "Speakers",
-  );
-
-  createdProducts.push(
-    ...createdHeadphones,
-    ...createdEarphones,
-    ...createdSpeakers,
-  );
+  for (const [categoryName, products] of CATALOGUE) {
+    createdProducts.push(
+      ...(await seedProductsData(products, createdCategoriesMap, categoryName)),
+    );
+  }
 
   console.log(`Finished seeding products...`);
 

@@ -13,12 +13,10 @@ import {
 
 /** Everything `media:check` holds the tree to; `report` is empty when sound. */
 export const auditAssets = async ({
-  referencedKeys,
   references,
   dir,
   manifestFile,
 }: {
-  referencedKeys: readonly string[];
   references: readonly ImageReference[];
   dir?: string;
   manifestFile?: string;
@@ -29,10 +27,14 @@ export const auditAssets = async ({
     manifest,
     report: [
       describeMediaCheck(
-        checkMedia(Object.keys(manifest), referencedKeys, {
-          references,
-          actual: manifest,
-        }),
+        checkMedia(
+          Object.keys(manifest),
+          references.map(({ key }) => key),
+          {
+            references,
+            actual: manifest,
+          },
+        ),
       ),
       describeManifestCheck(
         checkManifest(await readManifest(manifestFile), manifest),

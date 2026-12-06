@@ -1,11 +1,8 @@
-import { ErrorCode } from "@repo/domain";
+import { AppError, ErrorCode } from "@repo/domain";
 import { RequestHandler } from "express";
 import { ZodType } from "zod";
-import { AppError } from "@repo/domain";
 import catchAsync from "../utils/catchAsync.js";
 import { zodIssuesToDetails } from "../utils/zodDetails.js";
-
-// * Middleware to validate request (params, body, query) against a Zod schema
 
 export const validateSchema = (schema: ZodType): RequestHandler =>
   catchAsync(async (req, _res, next) => {

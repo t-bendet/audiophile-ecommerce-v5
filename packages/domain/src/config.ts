@@ -12,9 +12,8 @@ import {
   ListResponseSchema,
   SingleItemResponseSchema,
 } from "./common.js";
+import type { ProductDTO } from "./product.js";
 import { IdValidator, NameValidator } from "./shared.js";
-
-// * ===== Database Type Re-exports (Service Generics )=====
 
 export type Config = PrismaConfig;
 export type ConfigCreateInput = Prisma.ConfigUncheckedCreateInput;
@@ -23,13 +22,23 @@ export type ConfigWhereInput = Prisma.ConfigWhereInput;
 export type ConfigSelect = Prisma.ConfigSelect;
 export type ConfigScalarFieldEnum = Prisma.ConfigScalarFieldEnum;
 
-// *  ===== Entity Specific Types =====
-
 export type ConfigDTO = Config;
 
-export type ConfigQueryParams = baseQueryParams;
+export const SLOT_IMAGE = {
+  featuredProductId: "featuredImage",
+  showCaseCoverId: "showCaseImage",
+  showCaseWideId: "showCaseImage",
+  showCaseGridId: "showCaseImage",
+} as const satisfies Partial<
+  Record<keyof ConfigDTO, keyof ProductDTO["images"]>
+>;
 
-// * =====  Common Schemas =====
+export type ConfigSlot = keyof typeof SLOT_IMAGE;
+export const CONFIG_SLOTS: readonly ConfigSlot[] = Object.keys(
+  SLOT_IMAGE,
+) as ConfigSlot[];
+
+export type ConfigQueryParams = baseQueryParams;
 
 export const ConfigShowCaseProductsSchema = z.object({
   cover: IdValidator("ShowcaseCover Product"),
@@ -37,18 +46,14 @@ export const ConfigShowCaseProductsSchema = z.object({
   grid: IdValidator("ShowcaseGrid Product"),
 });
 
-// * ===== RequestSchemas =====
-// GET - Get single config by ID
 export const ConfigGetUniqueRequestSchema = createRequestSchema({
   params: z.object().strict(),
 });
 
-// GET - Get single config by ID
 export const ConfigGetByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("Config") }).strict(),
 });
 
-// CREATE - Create new config
 export const ConfigCreateRequestSchema = createRequestSchema({
   body: z
     .object({
@@ -61,7 +66,6 @@ export const ConfigCreateRequestSchema = createRequestSchema({
     .strict() satisfies z.Schema<ConfigCreateInput>,
 });
 
-// UPDATE - Update existing config (partial)
 export const ConfigUpdateByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("Config") }).strict(),
   body: z
@@ -75,12 +79,9 @@ export const ConfigUpdateByIdRequestSchema = createRequestSchema({
     .strict() satisfies z.ZodType<ConfigUpdateInput>,
 });
 
-// DELETE - Delete config by ID
 export const ConfigDeleteByIdRequestSchema = createRequestSchema({
   params: z.object({ id: IdValidator("Config") }).strict(),
 });
-
-// * =====  DTO Schemas ( base and others if needed)=====
 
 export const ConfigDTOSchema = z.object({
   id: IdValidator("Config"),
@@ -93,27 +94,20 @@ export const ConfigDTOSchema = z.object({
   showCaseGridId: string("ShowcaseGrid Product"),
 }) satisfies z.ZodType<Config>;
 
-// * =====   Response Schemas & Types ( For Frontend)=====
-
-// List response (array + pagination)
 export const ConfigGetAllResponseSchema = ListResponseSchema(ConfigDTOSchema);
 export type ConfigGetAllResponse = ListResponse<Config>;
 
-// Detail/Get response (single DTO)
 export const ConfigGetByIdResponseSchema =
   SingleItemResponseSchema(ConfigDTOSchema);
 export type ConfigGetByIdResponse = SingleItemResponse<Config>;
 
-// Create response (single DTO)
 export const ConfigCreateResponseSchema =
   SingleItemResponseSchema(ConfigDTOSchema);
 export type ConfigCreateResponse = SingleItemResponse<Config>;
 
-// Update response (single DTO)
 export const ConfigUpdateByIdResponseSchema =
   SingleItemResponseSchema(ConfigDTOSchema);
 export type ConfigUpdateByIdResponse = SingleItemResponse<Config>;
 
-// Delete response (no content)
 export const ConfigDeleteByIdResponseSchema = EmptyResponseSchema;
 export type ConfigDeleteByIdResponse = EmptyResponse;

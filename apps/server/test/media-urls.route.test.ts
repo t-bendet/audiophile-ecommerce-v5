@@ -1,10 +1,6 @@
 import { prisma, type NAME } from "@repo/database";
 import { categoryData } from "@repo/database/seed/categories";
-import {
-  earphonesProductData,
-  headphonesProductData,
-  speakersProductData,
-} from "@repo/database/seed/products";
+import { CATALOGUE } from "@repo/database/seed/products";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import app from "../src/app.js";
@@ -13,12 +9,6 @@ import { resetDatabase } from "./helpers/database.js";
 // Spelled out rather than imported from @repo/media: the point is to pin the
 // host independently of whatever the seed derives it from.
 const MEDIA_PREFIX = "https://audiophile-media.t-bendet.com/";
-
-const CATALOGUE: readonly (readonly [NAME, typeof headphonesProductData])[] = [
-  ["Headphones", headphonesProductData],
-  ["Earphones", earphonesProductData],
-  ["Speakers", speakersProductData],
-];
 
 const seedCatalogue = async () => {
   const categoryIds = new Map<NAME, string>();

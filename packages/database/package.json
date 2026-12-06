@@ -30,7 +30,7 @@
     "dev": "pnpm db:generate",
     "db:generate": "prisma generate && node scripts/annotate-prisma-nulls.mjs",
     "db:push": "prisma db push",
-    "db:seed": "tsx src/seed/index.ts",
+    "db:seed": "tsx src/seed/index.ts && prisma db push --skip-generate",
     "db:sync": "tsx src/seed/sync.ts",
     "db:role": "tsx src/users/set-role.ts",
     "db:indexes:check": "tsx src/indexes/check-duplicates.ts",

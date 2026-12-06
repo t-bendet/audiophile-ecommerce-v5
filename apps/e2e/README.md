@@ -22,8 +22,9 @@ pnpm --filter e2e run e2e:report            # open the HTML report of the last r
 through Turbo and runs the suite. The filtered forms skip the database work, so run the root script
 at least once first — and again whenever a test has left the database somewhere you did not intend.
 
-The seed runs **before** the push, and the order is not interchangeable: `db:seed` drops the
-database, indexes and all, and the push is what rebuilds them. `Cart.userId` has to be unique while
+The workspace script `db:prepare` uses the same dedicated database URL as Playwright.
+The database workspace’s `db:seed` command drops the database, inserts the fixtures and
+pushes the schema to rebuild its indexes. `Cart.userId` has to be unique while
 the suite runs, because `getOrCreateCart` finds-then-creates and two concurrent page loads would
 otherwise leave two carts behind — after which the next push cannot rebuild the index and every
 rerun fails on `E11000 ... Cart_userId_key`.

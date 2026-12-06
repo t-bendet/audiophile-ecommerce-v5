@@ -16,22 +16,3 @@ const productKeys = {
 };
 
 export default productKeys;
-
-// const listActions = {
-//   invalidate: () => productKeys.lists(),
-//   invalidateRelatedProducts: (id: string) => productKeys.relatedProducts(id),
-//   invalidateProductsByCategory: (category: string) =>
-//     productKeys.productsByCategory(category),
-//   invalidateShowCaseProducts: () => productKeys.showCaseProducts(),
-//   invalidateDetails: () => productKeys.details(),
-//   invalidateDetail: (id: string) => productKeys.detail(id),
-//   invalidateFeaturedProductDetail: () => productKeys.featuredProductDetail(),
-//   all: () => productKeys.all,
-//   allDetails: () => productKeys.details(),
-//   allFeaturedProductDetail: () => productKeys.featuredProductDetail(),
-//   allLists: () => productKeys.lists(),
-//   allRelatedProducts: (id: string) => productKeys.relatedProducts(id),
-//   allProductsByCategory: (category: string) =>
-//     productKeys.productsByCategory(category),
-//   allShowCaseProducts: () => productKeys.showCaseProducts(),
-// };
