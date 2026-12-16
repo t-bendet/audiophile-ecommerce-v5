@@ -5,13 +5,13 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Write multi-line bodies to a file and pass `--body-file <path>` so newlines and literal characters survive shell quoting.
-- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
+- **Read an issue**: `gh issue view <number> --json number,title,state,body,labels,comments`.
+- **List issues**: `gh api --paginate "repos/<owner>/<repo>/issues?state=<state>&labels=<label>" --jq '[.[] | select(.pull_request | not)]'`. Use `state=open` with the URL-encoded label for a queue. Omit `&labels=<label>` for an unfiltered list and use `state=all` without a label for duplicate checks. Process every page array. Use **Read an issue** for comment bodies.
 - **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` at the top of the child body.
-- **List a parent's sub-issues**: `gh api repos/<owner>/<repo>/issues/<parent>/sub_issues --jq '[.[] | select(.state == "open") | .number]'`. An issue is a parent when `gh api repos/<owner>/<repo>/issues/<n> --jq .sub_issues_summary.total` is above 0.
+- **List a parent's sub-issues**: `gh api --paginate repos/<owner>/<repo>/issues/<parent>/sub_issues --jq '[.[] | select(.state == "open") | .number]'`. An issue is a parent when `gh api repos/<owner>/<repo>/issues/<n> --jq .sub_issues_summary.total` is above 0.
 - **Blocking**: GitHub's **native issue dependencies**, the canonical, UI-visible representation. Add an edge with `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
-- **List a ticket's blockers**: `gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by --jq '[.[].number]'` (open and closed; the REST form also works in cloud sessions).
-- **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (open blockers only; 0 means startable). `gh issue view <n> --json blockedBy` also lists closed blockers, so filter it: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
+- **List a ticket's blockers**: `gh api --paginate repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by --jq '[.[] | {number, state}]'`. Check all pages for open blockers. For body-based dependencies, use **Read an issue** to check the state of each listed blocker.
+- **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` gives a summary that can lag a new edge. Use **List a ticket's blockers** for the decision.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Watch CI**: `gh pr checks <n> --watch`.
 - **Merge a PR**: `gh pr merge <n> --auto --squash`, issued once the PR exists, before the checks finish. GitHub merges when the required checks pass and deletes the head branch; wait for the PR's state to read `MERGED` before touching the branch.
@@ -66,8 +66,8 @@ the number: `<type>/<slug>` (e.g. `docs/branching-convention`). Anything a ticke
 
 A Claude Code cloud session (`CLAUDE_CODE_REMOTE=true`) cannot reach GitHub GraphQL, so `gh issue ...`, `gh pr ...` and `gh pr checks` fail with 403. The same `gh` binary works against the REST API through `gh api`, and the `gh run ...` commands work as they are. Substitute as follows; everything else in this guide is unchanged, including branch names.
 
-- **Read an issue**: `gh api repos/<owner>/<repo>/issues/<n>`; its comments: `gh api repos/<owner>/<repo>/issues/<n>/comments`.
-- **List issues**: `gh api "repos/<owner>/<repo>/issues?state=open&labels=<label>"`. The endpoint returns pull requests too; drop them with `--jq '[.[] | select(.pull_request | not)]'`.
+- **Read an issue**: `gh api repos/<owner>/<repo>/issues/<n>`; its comments: `gh api --paginate repos/<owner>/<repo>/issues/<n>/comments`.
+- **List issues**: use the paginated REST command under **Conventions**.
 - **Create an issue**: `gh api --method POST repos/<owner>/<repo>/issues -f title="..." -F body=@<file> -f "labels[]=<label>"`. Repeat `-f "labels[]=..."` per label. Sub-issues and blocking edges use the `gh api` fallbacks under **Conventions**; the `--parent` and `--blocked-by` flags are GraphQL.
 - **Comment, label, close**: `gh api --method POST repos/<owner>/<repo>/issues/<n>/comments -f body="..."`, `gh api --method POST repos/<owner>/<repo>/issues/<n>/labels -f "labels[]=<label>"`, `gh api --method PATCH repos/<owner>/<repo>/issues/<n> -f state=closed`.
 - **Open a PR**: push the branch, then `gh api --method POST repos/<owner>/<repo>/pulls -f title="..." -f head=<branch> -f base=main -F body=@<file>`. The body still references the issue with `Closes #<n>` or `Part of #<n>` as in **Branching**. CI runs once the PR exists, not on the session's pushes.
@@ -99,6 +99,6 @@ Used by `mattpocock-skills:wayfinder`. The **map** is a single issue with **chil
 - **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
 - **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
 - **Blocking**: see **Blocking** under Conventions.
-- **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (see **Count open blockers**, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
+- **Frontier query**: match the map's sub-issues or task list against **List issues** across all open issues without a label filter. Skip assigned children and those with an open blocker (see **List a ticket's blockers**). Take the first remaining child in map order.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.

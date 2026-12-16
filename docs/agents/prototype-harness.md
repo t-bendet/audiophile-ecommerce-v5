@@ -13,14 +13,23 @@ templates; read the [client guide](../../apps/client/README.md) before wiring a 
 | Router           | `apps/client/src/app/router.tsx`: the root route's `middleware` list inside `createAppRouter`         |
 | Query client     | Created in `apps/client/src/app/provider.tsx`; `createAppRouter(queryClient)` already has it in scope |
 
-`resolveCurrentUser(queryClient)` blocks the route commit: it awaits `/users/me`. `probeAfterUser`
-follows it, and `performanceMiddleware` stays ahead of it:
+The client uses React Router 8.5.1 in Data Mode (`createBrowserRouter`). Middleware is enabled
+by default. Omit the v7 `future.v8_middleware` flag and `Future` type augmentation.
+The harness was tested on v7, so verify the probes here before comparing variants.
+
+`resolveCurrentUser(queryClient)` checks the session and awaits `/users/me` for signed-in users.
+Place `probeAfterUser` after it and keep the existing middleware in order.
 
 ```tsx
 middleware: import.meta.env.DEV
   ? [probeStart, performanceMiddleware, resolveCurrentUser(queryClient), probeAfterUser(queryClient)]
   : [performanceMiddleware, resolveCurrentUser(queryClient)],
 ```
+
+Save `const before = proto().timings`. Navigate from a category to `/` via a client-side link
+with no other requests through the router. Confirm the storefront home page renders successfully,
+`proto().timings !== before` and both readings are numeric with `0 ≤ wait ≤ total`.
+These timings measure middleware execution through `next()` and exclude paint.
 
 Call `installPrototypeLatency(apiInstance)` inside the lazy creation block of `getApi()`, once the
 instance exists.
